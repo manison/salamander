@@ -2825,5 +2825,11 @@ BOOL CCertificateTableDumper::ReadNextCertificateEntry(BinaryReader& reader, CFi
         outStream->fprintf("  unknown certificate version (0x%02X)\n", cert->wRevision);
     }
 
+#if 0
+    FILE *f = fopen("peviewer-signature.p7b", "wb");
+    fwrite(cert->bCertificate, remainingLength, 1, f);
+    fclose(f);
+#endif
+
     return TRUE;
 }
