@@ -259,7 +259,7 @@ void CPluginInterface::Configuration(HWND parent)
 void CPluginInterface::Connect(HWND parent, CSalamanderConnectAbstract* salamander)
 {
     CALL_STACK_MESSAGE1("CPluginInterface::Connect(,)");
-    salamander->AddViewer("*.cpl;*.dll;*.drv;*.exe;*.ocx;*.spl;*.sys;*.scr", FALSE); // default (install pluginu), jinak Salam ignoruje
+    salamander->AddViewer("*.cpl;*.dll;*.drv;*.exe;*.ocx;*.spl;*.sys;*.scr;*.efi", FALSE); // default (install pluginu), jinak Salam ignoruje
 
     if (ConfigVersion == 1) // v teto pracovni verzi pred SS 2.5 beta 1 jsme *.SCR odstranili (toto je oprava)
     {
