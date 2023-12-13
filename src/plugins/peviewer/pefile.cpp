@@ -2802,8 +2802,8 @@ BOOL CCertificateTableDumper::ReadNextCertificateEntry(BinaryReader& reader, CFi
         return FALSE;
     }
 
-    DWORD remaningLength = cert->dwLength - SIZEOF_WIN_CERTIFICATE_FIXED_PART;
-    if (!reader.TrySkip(remaningLength))
+    DWORD remainingLength = cert->dwLength - SIZEOF_WIN_CERTIFICATE_FIXED_PART;
+    if (!reader.TrySkip(remainingLength))
     {
         return FALSE;
     }
