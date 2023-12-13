@@ -35,6 +35,11 @@ private:
         return false;
     }
 
+    void Align(DWORD alignment)
+    {
+        m_p = (const BYTE*)READER_ALIGN_UP_POINTER(m_p, alignment);
+    }
+
 #undef READER_ALIGN_DOWN_POINTER
 #undef READER_ALIGN_UP_POINTER
 
@@ -208,6 +213,24 @@ public:
         return false;
     }
 
+    template <typename T>
+    bool TryReadStruct(const T*& p, size_t size = sizeof(T))
+    {
+        return TryReadBytes(reinterpret_cast<const void*&>(p), size);
+    }
+
+    bool TryReadBytes(const void*& p, size_t size)
+    {
+        if (!SizeAvailable(static_cast<DWORD>(size)))
+        {
+            return false;
+        }
+
+        p = reinterpret_cast<const void*>(m_p);
+        m_p += size;
+        return true;
+    }
+
     bool TrySkip(DWORD numberOfBytesToSkip)
     {
         if (!SizeAvailable(numberOfBytesToSkip))
@@ -233,6 +256,16 @@ public:
     bool TryAlignDWord()
     {
         return TryAlign(sizeof(DWORD));
+    }
+
+    bool TryAlignQWord()
+    {
+        return TryAlign(sizeof(__int64));
+    }
+
+    void AlignQWord()
+    {
+        Align(sizeof(__int64));
     }
 
     bool Eos() const

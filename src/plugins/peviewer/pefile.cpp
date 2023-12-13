@@ -100,15 +100,10 @@ int NumOfSections(LPVOID lpFile)
     return ((int)((PIMAGE_FILE_HEADER)PEFHDROFFSET(lpFile))->NumberOfSections);
 }
 
-/* return offset to specified IMAGE_DIRECTORY entry */
-BOOL CPEFile::ImageDirectoryOffset(DWORD dwIMAGE_DIRECTORY,
-                                   LPVOID* pid, PIMAGE_SECTION_HEADER* ppsh)
+BOOL CPEFile::ImageDirectory(DWORD dwIMAGE_DIRECTORY, DWORD& virtualAddress, DWORD& size)
 {
     PIMAGE_OPTIONAL_HEADER32 poh = (PIMAGE_OPTIONAL_HEADER32)OPTHDROFFSET(lpFile);
-    PIMAGE_SECTION_HEADER psh = pISH;
-    int nSections = NumOfSections(lpFile);
-    int i = 0;
-    DWORD VAImageDir;
+    IMAGE_DATA_DIRECTORY* directory;
 
     if (!b64Bit)
     {
@@ -116,8 +111,7 @@ BOOL CPEFile::ImageDirectoryOffset(DWORD dwIMAGE_DIRECTORY,
         if (dwIMAGE_DIRECTORY >= poh->NumberOfRvaAndSizes)
             return FALSE;
 
-        /* locate specific image directory's relative virtual address */
-        VAImageDir = poh->DataDirectory[dwIMAGE_DIRECTORY].VirtualAddress;
+        directory = poh->DataDirectory;
     }
     else
     {
@@ -127,8 +121,30 @@ BOOL CPEFile::ImageDirectoryOffset(DWORD dwIMAGE_DIRECTORY,
         if (dwIMAGE_DIRECTORY >= poh64->NumberOfRvaAndSizes)
             return FALSE;
 
-        /* locate specific image directory's relative virtual address */
-        VAImageDir = poh64->DataDirectory[dwIMAGE_DIRECTORY].VirtualAddress;
+        directory = poh64->DataDirectory;
+    }
+
+    directory += dwIMAGE_DIRECTORY;
+    virtualAddress = directory->VirtualAddress;
+    size = directory->Size;
+    return TRUE;
+}
+
+/* return offset to specified IMAGE_DIRECTORY entry */
+BOOL CPEFile::ImageDirectoryOffset(DWORD dwIMAGE_DIRECTORY,
+                                   LPVOID* pid, PIMAGE_SECTION_HEADER* ppsh)
+{
+    PIMAGE_OPTIONAL_HEADER32 poh = (PIMAGE_OPTIONAL_HEADER32)OPTHDROFFSET(lpFile);
+    PIMAGE_SECTION_HEADER psh = pISH;
+    int nSections = NumOfSections(lpFile);
+    int i = 0;
+    DWORD VAImageDir;
+    DWORD dummy;
+
+    /* locate specific image directory's relative virtual address */
+    if (!ImageDirectory(dwIMAGE_DIRECTORY, VAImageDir, dummy))
+    {
+        return FALSE;
     }
 
     /* locate section containing image directory */
@@ -2733,3 +2749,81 @@ int CCorMetadataDumper::GetAssemblyNameSortBoost(const CStringList::XCHAR* pszAs
 }
 
 #endif /* WITH_COR_METADATA_DUMPER */
+
+//
+// ****************************************************************************
+// CManifestResourceDumper
+//
+
+const _TCHAR* CCertificateTableDumper::GetExceptionMessage()
+{
+    return _T("Certificate table is corrupted.");
+}
+
+void CCertificateTableDumper::DumpCore(CFileStream* outStream)
+{
+    DWORD filePointer, size;
+
+    if (!m_peFile.ImageDirectory(IMAGE_DIRECTORY_ENTRY_SECURITY, filePointer, size))
+    {
+        return;
+    }
+
+    outStream->fprintf("Authenticode Digital Signature:\n");
+
+    /*
+        The Certificate Table entry points to a table of attribute certificates. These
+        certificates are not loaded into memory as part of the image. As such, the first
+        field of this entry, which is normally an RVA, is a file pointer instead.
+    */
+    BinaryReader certEntryReader(m_peFile.GetMappingBaseAddress() + filePointer, size);
+    BOOL entryOk = TRUE;
+    while (!certEntryReader.Eos() && (entryOk = ReadNextCertificateEntry(certEntryReader, outStream)) != FALSE)
+    {
+        /*
+            The attribute certificate table is composed of a set of contiguous,
+            quadword-aligned attribute certificate entries.
+        */
+        certEntryReader.AlignQWord();
+    }
+
+    if (!entryOk || !certEntryReader.Eos())
+    {
+        outStream->fprintf("  %s\n", GetExceptionMessage());
+    }
+}
+
+BOOL CCertificateTableDumper::ReadNextCertificateEntry(BinaryReader& reader, CFileStream* outStream)
+{
+    const WIN_CERTIFICATE* cert;
+    constexpr size_t SIZEOF_WIN_CERTIFICATE_FIXED_PART = offsetof(WIN_CERTIFICATE, bCertificate);
+    if (!reader.TryReadStruct(cert, SIZEOF_WIN_CERTIFICATE_FIXED_PART))
+    {
+        return FALSE;
+    }
+
+    DWORD remaningLength = cert->dwLength - SIZEOF_WIN_CERTIFICATE_FIXED_PART;
+    if (!reader.TrySkip(remaningLength))
+    {
+        return FALSE;
+    }
+
+    if (cert->wRevision == WIN_CERT_REVISION_2_0)
+    {
+        outStream->fprintf("  certificate version 2.0, ");
+        if (cert->wCertificateType == WIN_CERT_TYPE_PKCS_SIGNED_DATA)
+        {
+            outStream->fprintf("PKCS#7 SignedData\n");
+        }
+        else
+        {
+            outStream->fprintf("unknown type (0x%02X)\n", cert->wCertificateType);
+        }
+    }
+    else
+    {
+        outStream->fprintf("  unknown certificate version (0x%02X)\n", cert->wRevision);
+    }
+
+    return TRUE;
+}

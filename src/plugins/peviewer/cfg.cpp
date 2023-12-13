@@ -61,6 +61,9 @@ const CFG_DUMPER g_cfgDumpers[AVAILABLE_PE_DUMPERS] =
         {_T("ResourceDirectory"),
          IDS_DUMPER_RESOURCEDIRECTORY,
          &CResourceDirectoryDumper::Create},
+        {_T("CertificateTable"),
+         IDS_DUMPER_CERTIFICATETABLE,
+         &CCertificateTableDumper::Create},
 };
 
 CFG_CHAIN_ENTRY g_cfgChain[AVAILABLE_PE_DUMPERS];
@@ -97,6 +100,8 @@ PCTSTR GetDumperTitleStr(int nTitleId)
         return _T("CLR header");
     case IDS_DUMPER_CORMETADATA:
         return _T("CLR metadata");
+    case IDS_DUMPER_CERTIFICATETABLE:
+        return _T("Authenticode Digital Signature");
     }
     TRACE_C("GetDumperTitleStr(): unknown nTitleId (" << nTitleId << ")");
     return _T("");

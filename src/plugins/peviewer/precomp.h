@@ -18,6 +18,7 @@
 #include <objbase.h>
 #include <stdio.h>
 #include <strsafe.h>
+#include <WinTrust.h>
 
 #if defined(_DEBUG) && defined(_MSC_VER) // without passing file+line to 'new' operator, list of memory leaks shows only 'crtdbg.h(552)'
 #define new new (_NORMAL_BLOCK, __FILE__, __LINE__)

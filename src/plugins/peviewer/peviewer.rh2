@@ -31,6 +31,7 @@
 #define IDS_DUMPER_MANIFEST             10115
 #define IDS_DUMPER_CORHEADER            10116
 #define IDS_DUMPER_CORMETADATA          10117
+#define IDS_DUMPER_CERTIFICATETABLE     10119
 // konec sekci, dal uz jsou zase normalni stringy, co se prekladaji
 
 #define IDS_HIDDEN_SECTIONS             10118

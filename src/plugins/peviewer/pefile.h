@@ -52,6 +52,7 @@ public:
     PIMAGE_FILE_HEADER GetPEFileHeader();
     PIMAGE_OPTIONAL_HEADER32 GetPEOptionalHeader();
     int GetNumberOfExportedFunctions();
+    BOOL ImageDirectory(DWORD dwIMAGE_DIRECTORY, DWORD& virtualAddress, DWORD& size);
     BOOL ImageDirectoryOffset(DWORD dwIMAGE_DIRECTORY, LPVOID* pid, PIMAGE_SECTION_HEADER* psh);
     BOOL GetSectionHdrByName(IMAGE_SECTION_HEADER* sh, const char* szSection);
 
@@ -187,7 +188,7 @@ protected:
 
 // Pocet dostupnych dumperu.
 // Pri implementaci noveho potomka tridy CPEDumper zvys tuto hodnotu!
-#define AVAILABLE_PE_DUMPERS (12 + WITH_COR_METADATA_DUMPER)
+#define AVAILABLE_PE_DUMPERS (13 + WITH_COR_METADATA_DUMPER)
 
 class CFileTypeDumper : public CPEDumper
 {
@@ -558,3 +559,24 @@ private:
 #ifndef IMAGE_FILE_MACHINE_ARM64
 #define IMAGE_FILE_MACHINE_ARM64 0xAA64 // ARM64 Little-Endian
 #endif
+
+class CCertificateTableDumper : public CNTDumperWithExceptionHandler
+{
+public:
+    CCertificateTableDumper(CPEFile& PEFile)
+        : CNTDumperWithExceptionHandler(PEFile)
+    {
+    }
+
+    static CPEDumper* WINAPI Create(CPEFile* file)
+    {
+        return new CCertificateTableDumper(*file);
+    }
+
+protected:
+    virtual void DumpCore(CFileStream* outStream);
+    virtual const _TCHAR* GetExceptionMessage();
+
+private:
+    BOOL ReadNextCertificateEntry(BinaryReader& reader, CFileStream* outStream);
+};
