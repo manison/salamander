@@ -288,14 +288,21 @@ CPEFile::CPEFile(LPVOID File, DWORD FileSize)
     PIMAGE_FILE_HEADER pPEFileHeader = GetPEFileHeader();
     if (pPEFileHeader != NULL)
     {
-        switch (pPEFileHeader->Machine)
-        {
-        case IMAGE_FILE_MACHINE_IA64:
-        case IMAGE_FILE_MACHINE_AMD64:
-            b64Bit = TRUE;
-            break;
-        }
+        b64Bit = Is64BitMachine(pPEFileHeader->Machine);
     }
+}
+
+BOOL CPEFile::Is64BitMachine(WORD machine)
+{
+    switch (machine)
+    {
+    case IMAGE_FILE_MACHINE_IA64:
+    case IMAGE_FILE_MACHINE_AMD64:
+    case IMAGE_FILE_MACHINE_ARM64:
+        return TRUE;
+    }
+
+    return FALSE;
 }
 
 void CFileHeaderDumper::DumpCore(CFileStream* outStream)
@@ -2793,6 +2800,24 @@ void CCertificateTableDumper::DumpCore(CFileStream* outStream)
     }
 }
 
+//#include <ImageHlp.h>
+typedef PVOID DIGEST_HANDLE;
+
+typedef BOOL(WINAPI* DIGEST_FUNCTION)(DIGEST_HANDLE refdata, PBYTE pData, DWORD dwLength);
+
+#define CERT_PE_IMAGE_DIGEST_ALL_IMPORT_INFO 0x04
+
+extern "C" BOOL
+    WINAPI
+    ImageGetDigestStream(
+        _In_ HANDLE FileHandle,
+        _In_ DWORD DigestLevel,
+        _In_ DIGEST_FUNCTION DigestFunction,
+        _In_ DIGEST_HANDLE DigestHandle);
+#pragma comment(lib, "imagehlp.lib")
+
+#include <Psapi.h>
+
 BOOL CCertificateTableDumper::ReadNextCertificateEntry(BinaryReader& reader, CFileStream* outStream)
 {
     const WIN_CERTIFICATE* cert;
@@ -2830,6 +2855,120 @@ BOOL CCertificateTableDumper::ReadNextCertificateEntry(BinaryReader& reader, CFi
     fwrite(cert->bCertificate, remainingLength, 1, f);
     fclose(f);
 #endif
+
+    GetDigestData(m_peFile.GetMappingBaseAddress(), m_peFile.GetMappingSize(), UpdateDigestStatic, this);
+
+    HANDLE hFile;
+    TCHAR pszFilename[MAX_PATH];
+    GetMappedFileName(GetCurrentProcess(), m_peFile.GetMappingBaseAddress(), pszFilename, _countof(pszFilename));
+    // Translate path with device name to drive letters.
+    TCHAR szTemp[512];
+    szTemp[0] = '\0';
+
+    if (GetLogicalDriveStrings(512 - 1, szTemp))
+    {
+        TCHAR szName[MAX_PATH];
+        TCHAR szDrive[3] = TEXT(" :");
+        BOOL bFound = FALSE;
+        TCHAR* p = szTemp;
+
+        do
+        {
+            // Copy the drive letter to the template string
+            *szDrive = *p;
+
+            // Look up each device name
+            if (QueryDosDevice(szDrive, szName, MAX_PATH))
+            {
+                size_t uNameLen = _tcslen(szName);
+
+                if (uNameLen < MAX_PATH)
+                {
+                    bFound = _tcsnicmp(pszFilename, szName, uNameLen) == 0 && *(pszFilename + uNameLen) == _T('\\');
+
+                    if (bFound)
+                    {
+                        // Reconstruct pszFilename using szTempFile
+                        // Replace device path with DOS path
+                        TCHAR szTempFile[MAX_PATH];
+                        StringCchPrintf(szTempFile,
+                                        MAX_PATH,
+                                        TEXT("%s%s"),
+                                        szDrive,
+                                        pszFilename + uNameLen);
+                        StringCchCopyN(pszFilename, MAX_PATH + 1, szTempFile, _tcslen(szTempFile));
+                    }
+                }
+            }
+
+            // Go to the next NULL character.
+            while (*p++)
+                ;
+        } while (!bFound && *p); // end of string
+    }
+
+    hFile = CreateFile(pszFilename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+    ImageGetDigestStream(hFile, CERT_PE_IMAGE_DIGEST_ALL_IMPORT_INFO, (DIGEST_FUNCTION)UpdateDigestStatic, this);
+    CloseHandle(hFile);
+
+    return TRUE;
+}
+
+BOOL CCertificateTableDumper::UpdateDigest(const void* data, DWORD len)
+{
+    return TRUE;
+}
+
+BOOL CCertificateTableDumper::GetDigestData(const void* mapping, DWORD size, BOOL(WINAPI* updateDigest)(void*, const void*, DWORD), void* context)
+{
+    BOOL ret;
+    const IMAGE_DOS_HEADER* dosHdr;
+    const IMAGE_NT_HEADERS32* ntHdr;
+
+    // 1. Load the image header into memory.
+    // 2. Initialize a hash algorithm context.
+
+    if (size < sizeof(IMAGE_DOS_HEADER))
+    {
+        return FALSE;
+    }
+
+    dosHdr = (const IMAGE_DOS_HEADER*)mapping;
+    if (dosHdr->e_magic != IMAGE_DOS_SIGNATURE)
+    {
+        return FALSE;
+    }
+
+    DWORD fileHdrOfs = dosHdr->e_lfanew;
+    if (fileHdrOfs < sizeof(IMAGE_DOS_HEADER) || fileHdrOfs >= size)
+    {
+        return FALSE;
+    }
+
+    ntHdr = (const IMAGE_NT_HEADERS32*)((const BYTE*)mapping + fileHdrOfs);
+    if (ntHdr->Signature != IMAGE_NT_SIGNATURE)
+    {
+        return FALSE;
+    }
+
+    // 3. Hash the image header from its base to immediately before the start of the checksum
+    //    address, as specified in Optional Header Windows - Specific Fields.
+    const BYTE *checksumPtr;
+    if (CPEFile::Is64BitMachine(ntHdr->FileHeader.Machine))
+    {
+        const IMAGE_OPTIONAL_HEADER64* optHdr64 = (const IMAGE_OPTIONAL_HEADER64*)(&ntHdr->OptionalHeader);
+        checksumPtr = (const BYTE*)&optHdr64->CheckSum;
+    }
+    else
+    {
+        checksumPtr = (const BYTE*)&ntHdr->OptionalHeader.CheckSum;
+    }
+
+    ret = updateDigest(context, mapping, (DWORD)(checksumPtr - (const BYTE*)mapping));
+    if (!ret)
+    {
+        return FALSE;
+    }
 
     return TRUE;
 }

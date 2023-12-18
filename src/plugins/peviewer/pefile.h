@@ -76,6 +76,8 @@ public:
         return pISH;
     }
 
+    static BOOL Is64BitMachine(WORD machine);
+
 private:
     LPBYTE lpFile;
     DWORD fileSize;
@@ -579,4 +581,14 @@ protected:
 
 private:
     BOOL ReadNextCertificateEntry(BinaryReader& reader, CFileStream* outStream);
+
+    BOOL UpdateDigest(const void* data, DWORD len);
+
+    static BOOL WINAPI UpdateDigestStatic(void* context, const void* data, DWORD len)
+    {
+        CCertificateTableDumper* that = static_cast<CCertificateTableDumper*>(context);
+        return that->UpdateDigest(data, len);
+    }
+
+    static BOOL GetDigestData(const void* mapping, DWORD size, BOOL (WINAPI * updateDigest)(void*, const void*, DWORD), void* context);
 };
