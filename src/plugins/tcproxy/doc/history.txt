@@ -1,0 +1,126 @@
+Total Commander Proxy Plugin for Altap Salamander
+Copyright (C) 2007-2019 Manison Softworks
+www.manison.cz
+support@manison.cz
+
+Revision history
+----------------
+
+0.84 [0.8.84.102] (2019-08-16)
+  + compatible with Altap Salamander 4.0
+
+0.82 [0.8.82.64] (2014-09-20)
+  + added Russian translation (thanks to Yuriy Melkov)
+  + further improved support for Unicode plugins
+
+0.81 [0.8.81.64] (2014-04-06)
+  * compatible with Altap Salamander 3.0
+
+0.8 [0.8.80.62] (2014-02-03)
+  + FS: added support for displaying file properties (Alt+Enter)
+  + FS: added ability to view file system activity logs
+  + improved support for Unicode plugins
+  * compatible with Altap Salamander 3.0 beta 4
+
+0.75 [0.7.75.62] (2013-11-30)
+  + FS: added shim for wpdplug.wfx (Windows Media Audio 2) that exports however
+        does not implement non-Unicode versions of FindFirst/Next functions
+  - FS: fixed bug that caused Salamander freeze when a TC plugin fails to list
+        the root directory
+  * compatible with Altap Salamander 3.0 beta 4
+
+0.74 [0.7.74.60] (2013-09-02)
+  * compatible with Altap Salamander 3.0 beta 3
+
+0.73 [0.7.73.45, 0.7.73.56] (2013-03-30)
+  - fixed serious bug that might have catastrophic consequences (see
+    http://forum.altap.cz/viewtopic.php?f=14&t=2166&start=120#p26001)
+  + 64b version searches for TC plugins with file extensions wfx64, wcx64
+    and wlx64
+  * available for Altap Salamander 2.54 and Altap Salamander 3.0 beta 2
+
+0.72 [0.7.72.103] (2013-01-26)
+  + added support for 64b platform
+  * compatible with Altap Salamander 3.0 beta 1
+
+0.6 [0.6.60.95] (2010-08-22)
+  + packing from panel and packing and unpacking from dialog now supported for
+    TC packer (wcx) plugins
+
+0.54 [0.5.54.92] (2010-05-09)
+  + added shim for NokiaFS.wfs that does not report nonexistent directories,
+    copying directory trees from local file system to the plugin now works
+    correctly
+
+0.5 [0.5.50.64] (2009-12-01)
+  + TC plugin installation wizard (see readme.txt for the description of the
+    now preferred installation procedure)
+  + FS: delete (F8) operation implemented
+  * FS: files containing invalid characters in their names can be automatically
+    renamed when copying files from plugin to a local file system
+  + Viewer: position indicator and 'Go To Position' function implemented,
+    as well as the 'Copy as Text' and 'Select All' functions
+  * fixed bug with creating directories on relative paths
+  + added shim for IECache.wfx to prevent stealing focus from the main window
+
+0.33 [0.2.33.36] (2009-09-04)
+  * compatible with Altap Salamander 2.52
+  * FS: files containing characters invalid on the local filesystem can be now
+    viewed (IECache)
+  + Viewer: detect string provided by some plugins is now honored
+  + Viewer: window can be closed via Esc key
+  * improved stability in case a TC plugin leaves some window undestroyed when
+    unloaded (TempPanel)
+
+0.31 [0.2.31.28] (2009-03-17)
+  + dialog for changing archive volumes implemented
+  * unable to view a file through F3/Alt+F3 bug fixed
+
+0.3 [0.2.30.25] (2009-03-14)
+  + renamed to 'Total Commander Proxy'
+  + initial support for TC packer (wcx) plugins (listing, viewing and unpacking
+    archives in panel)
+  + initial support for TC lister (wlx) plugins
+  + compatible with Altap Salamander 2.51 and 2.52 beta 1
+  + FS progress dialogs improved (overall progress when operating upon multiple
+    items is displayed)
+  * FS plugin displayed in the correct panel when launched from the drive bar of
+    inactive panel
+  * preferred location of the TC plugin's ini file is now in the user's profile
+    directory
+  * improved stability of the plugin (buffer overflow or underflow caused by
+    misbehaved TC FS plugins is now in some situations detected and reported)
+  * changed version schema to better match the Salamander's one
+
+0.1.19.0 (2009-02-01)
+  + compatible with Altap Salamander 2.52 beta 1
+  * switched to the new compiler
+  * improved stability of the plugin
+
+0.1.14.0 (2008-02-10)
+  + added a few call stack messages
+
+0.1.13.0 (2008-02-03)
+  * in some cases, name of a plugin might not be displayed properly in the
+    Alt+F1/F2 menu
+  * in some cases, the progress dialog might not close
+  + improved stability of the plugin
+
+0.1.9.0 (2007-09-23)
+  * partially fixed problem with copy/move cancellation
+  * plugin panel was not refreshed when files were moved away from it
+  * better error message when no suitable Total Commander plugin is found
+  + copy/move (F5/F6) from local file system to plugin implemented
+  + plugin icon is displayed in the Alt+F1/F2 menu
+
+0.1.8.0 (2007-06-02)
+  * improved icon handling in panel
+  * improved the view (F3) function
+  + copy/move (F5/F6) from plugin to local file system implemented
+  + execute file (enter/dbl click) function implemented
+  + directory line hot-tracking
+  + language dependent resources moved into the SLG language pack
+
+0.1 (2007-05-20)
+  * public preview version
+  + list path in a panel and view (F3) functions implemented

@@ -1,0 +1,56 @@
+/*
+	version.rc2
+	version information resource script
+	
+	© 2003 Manison Softworks
+	All rights reserved
+	www.manison.cz
+	info@manison.cz
+
+	revision history:
+		11/23/2003	revised
+*/
+
+#include <winver.h>
+#include "version.h"
+
+1 VERSIONINFO
+	FILEVERSION	VER_MAJOR, VER_MINOR, VER_BUILD, VER_REVISION
+	PRODUCTVERSION	VER_MAJOR, VER_MINOR, VER_BUILD, VER_REVISION
+	FILEFLAGSMASK	VS_FF_DEBUG
+#ifdef _DEBUG
+	FILEFLAGS	VS_FF_DEBUG
+#else
+	FILEFLAGS	0
+#endif
+	FILEOS		VOS__WINDOWS32
+#if defined(_WINDLL) || defined(_USRDLL)
+	FILETYPE	VFT_DLL
+#else
+	FILETYPE	VFT_APP
+#endif
+	FILESUBTYPE	0
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "Manison Softworks"
+            VALUE "FileDescription", "Interface for plugins originally designed for Total Commander."
+            VALUE "FileVersion", _VER_STRING
+            VALUE "LegalCopyright", "2007 – 2019 © Manison Softworks. All rights reserved."
+            VALUE "OriginalFilename", "english.slg"
+            VALUE "InternalName", "english"
+            VALUE "ProductName", "Total Commander Proxy"
+            VALUE "ProductVersion", _VER_STRING
+            VALUE "SLGAuthor", "Manison Softworks"
+            VALUE "SLGComment", "Original English resources."
+            VALUE "SLGEmail", "support@manison.cz"
+            VALUE "SLGWeb", "www.manison.cz"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
