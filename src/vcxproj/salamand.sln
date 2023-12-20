@@ -188,6 +188,10 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "remove", "setup\remove.vcxp
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "uncab", "..\plugins\uncab\vcxproj\uncab.vcxproj", "{3D197204-77AD-4B0D-B2E3-45A20CCF9140}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "lang_tcproxy", "..\plugins\tcproxy\vcxproj\lang_tcproxy.vcxproj", "{98157671-4E4F-4708-8384-AD0CA7E76825}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "tcproxy", "..\plugins\tcproxy\vcxproj\tcproxy.vcxproj", "{3F3C889F-86DA-4C1E-90DA-EC56EC2E09AC}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Win32 = Debug|Win32
@@ -1074,6 +1078,30 @@ Global
 		{3D197204-77AD-4B0D-B2E3-45A20CCF9140}.Release|x64.Build.0 = Release|x64
 		{3D197204-77AD-4B0D-B2E3-45A20CCF9140}.Utils (Release)|Win32.ActiveCfg = Release|Win32
 		{3D197204-77AD-4B0D-B2E3-45A20CCF9140}.Utils (Release)|x64.ActiveCfg = Release|x64
+		{98157671-4E4F-4708-8384-AD0CA7E76825}.Debug|Win32.ActiveCfg = Debug|Win32
+		{98157671-4E4F-4708-8384-AD0CA7E76825}.Debug|Win32.Build.0 = Debug|Win32
+		{98157671-4E4F-4708-8384-AD0CA7E76825}.Debug|x64.ActiveCfg = Debug|x64
+		{98157671-4E4F-4708-8384-AD0CA7E76825}.Debug|x64.Build.0 = Debug|x64
+		{98157671-4E4F-4708-8384-AD0CA7E76825}.Release|Win32.ActiveCfg = Release|Win32
+		{98157671-4E4F-4708-8384-AD0CA7E76825}.Release|Win32.Build.0 = Release|Win32
+		{98157671-4E4F-4708-8384-AD0CA7E76825}.Release|x64.ActiveCfg = Release|x64
+		{98157671-4E4F-4708-8384-AD0CA7E76825}.Release|x64.Build.0 = Release|x64
+		{98157671-4E4F-4708-8384-AD0CA7E76825}.Utils (Release)|Win32.ActiveCfg = Release|Win32
+		{98157671-4E4F-4708-8384-AD0CA7E76825}.Utils (Release)|Win32.Build.0 = Release|Win32
+		{98157671-4E4F-4708-8384-AD0CA7E76825}.Utils (Release)|x64.ActiveCfg = Release|x64
+		{98157671-4E4F-4708-8384-AD0CA7E76825}.Utils (Release)|x64.Build.0 = Release|x64
+		{3F3C889F-86DA-4C1E-90DA-EC56EC2E09AC}.Debug|Win32.ActiveCfg = Debug|Win32
+		{3F3C889F-86DA-4C1E-90DA-EC56EC2E09AC}.Debug|Win32.Build.0 = Debug|Win32
+		{3F3C889F-86DA-4C1E-90DA-EC56EC2E09AC}.Debug|x64.ActiveCfg = Debug|x64
+		{3F3C889F-86DA-4C1E-90DA-EC56EC2E09AC}.Debug|x64.Build.0 = Debug|x64
+		{3F3C889F-86DA-4C1E-90DA-EC56EC2E09AC}.Release|Win32.ActiveCfg = Release|Win32
+		{3F3C889F-86DA-4C1E-90DA-EC56EC2E09AC}.Release|Win32.Build.0 = Release|Win32
+		{3F3C889F-86DA-4C1E-90DA-EC56EC2E09AC}.Release|x64.ActiveCfg = Release|x64
+		{3F3C889F-86DA-4C1E-90DA-EC56EC2E09AC}.Release|x64.Build.0 = Release|x64
+		{3F3C889F-86DA-4C1E-90DA-EC56EC2E09AC}.Utils (Release)|Win32.ActiveCfg = Release|Win32
+		{3F3C889F-86DA-4C1E-90DA-EC56EC2E09AC}.Utils (Release)|Win32.Build.0 = Release|Win32
+		{3F3C889F-86DA-4C1E-90DA-EC56EC2E09AC}.Utils (Release)|x64.ActiveCfg = Release|x64
+		{3F3C889F-86DA-4C1E-90DA-EC56EC2E09AC}.Utils (Release)|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
