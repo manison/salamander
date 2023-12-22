@@ -1,7 +1,5 @@
 #pragma once
 
-#include "salamander_compat.h"
-
 #include <windows.h>
 #include <shlobj.h>
 #ifdef _MSC_VER

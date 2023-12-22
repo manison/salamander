@@ -36,27 +36,6 @@ IDI_FLAG                ICON                    "res\\pinkflag.ico"
 
 
 /////////////////////////////////////////////////////////////////////////////
-// Czech (Czech Republic) resources
-
-#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_CSY)
-LANGUAGE LANG_CZECH, SUBLANG_DEFAULT
-#pragma code_page(1250)
-
-/////////////////////////////////////////////////////////////////////////////
-//
-// String Table
-//
-
-STRINGTABLE
-BEGIN
-    IDS_OLDSALAMANDER       "This plugin requires Open Salamander 5.0 or later."
-END
-
-#endif    // Czech (Czech Republic) resources
-/////////////////////////////////////////////////////////////////////////////
-
-
-/////////////////////////////////////////////////////////////////////////////
 // English (United States) resources
 
 #if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)

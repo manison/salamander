@@ -5,9 +5,7 @@
 #define IDI_MAIN                        1
 #define IDI_OPEN                        104
 #define IDI_VIEWER                      105
-#define IDI_ICON1                       110
 #define IDI_FLAG                        110
-#define IDS_OLDSALAMANDER               128
 
 // Next default values for new objects
 // 

@@ -41,20 +41,15 @@ WINAPI SalamanderPluginEntry(
 	SalamanderGeneral = salamander->GetSalamanderGeneral();
 	SalamanderGUI = salamander->GetSalamanderGUI();
 
-	// compatible with 3.0b1+
-	if (salamander->GetVersion() < SALSDK_COMPATIBLE_WITH_VER) {
-		// reject older versions
-		
-		TCHAR szReject[256];
-
-		LoadString(g_hInstance, IDS_OLDSALAMANDER, szReject, COUNTOF(szReject));
-		
-		SalamanderGeneral->SalMessageBox(
-			salamander->GetParentWindow(),
-			szReject,
+	// Check Salamander version.
+	if (SalamanderVersion < LAST_VERSION_OF_SALAMANDER)
+	{
+		// Reject older versions.
+		MessageBox(
+		salamander->GetParentWindow(),
+			REQUIRE_LAST_VERSION_OF_SALAMANDER,
 			GetMsgBoxCaption(),
 			MB_OK | MB_ICONERROR);
-		
 		return NULL;
 	}
 
@@ -211,13 +206,6 @@ WINAPI SalamanderPluginEntry(
 
 
 int WINAPI SalamanderPluginGetReqVer()
-{
-	// Compatible with 3.0
-	return SALSDK_COMPATIBLE_WITH_VER;
-}
-
-
-int WINAPI SalamanderPluginGetSDKVer()
 {
 	return LAST_VERSION_OF_SALAMANDER;
 }
