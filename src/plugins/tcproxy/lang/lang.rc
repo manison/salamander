@@ -1,24 +1,26 @@
-// Microsoft Visual C++ generated resource script.
+ï»¿// Microsoft Visual C++ generated resource script.
 //
-#include "reslang.h"
+#pragma code_page(65001)
+
+#include "lang.rh"
 
 #define APSTUDIO_READONLY_SYMBOLS
 /////////////////////////////////////////////////////////////////////////////
 //
 // Generated from the TEXTINCLUDE 2 resource.
 //
-#include "winnt.rh"
-#include "winuser.rh"
+#include "winresrc.h"
+
+#include "..\tcproxy.rh2"
 
 /////////////////////////////////////////////////////////////////////////////
 #undef APSTUDIO_READONLY_SYMBOLS
 
 /////////////////////////////////////////////////////////////////////////////
-// English (United States) resources
+// Neutral resources
 
-#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
-LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
-#pragma code_page(1252)
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_NEU)
+LANGUAGE LANG_NEUTRAL, SUBLANG_NEUTRAL
 
 #ifdef APSTUDIO_INVOKED
 /////////////////////////////////////////////////////////////////////////////
@@ -28,19 +30,23 @@ LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
 
 1 TEXTINCLUDE 
 BEGIN
-    "reslang.h\0"
+    "lang.rh\0"
 END
 
 2 TEXTINCLUDE 
 BEGIN
-    "#include ""winnt.rh""\r\n"
-    "#include ""winuser.rh""\r\n"
+    "#include ""winresrc.h""\r\n"
+    "\r\n"
+    "#include ""..\\tcproxy.rh2""\r\n"
     "\0"
 END
 
 3 TEXTINCLUDE 
 BEGIN
-    "\r\n"
+    "#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_NEU)\r\n"
+    "LANGUAGE LANG_NEUTRAL,SUBLANG_NEUTRAL\r\n"
+    "#include ""lang.rc2""   // non-Microsoft Visual C++ edited resources\r\n"
+    "#endif\r\n"
     "\0"
 END
 
@@ -61,7 +67,7 @@ BEGIN
     EDITTEXT        IDC_EDIT,7,27,202,12,ES_AUTOHSCROLL
     DEFPUSHBUTTON   "OK",IDOK,133,52,50,14
     PUSHBUTTON      "Cancel",IDCANCEL,187,52,50,14
-    PUSHBUTTON      "…",IDC_BROWSE,214,26,23,14
+    PUSHBUTTON      "â€¦",IDC_BROWSE,214,26,23,14
 END
 
 IDD_PROGRESS DIALOGEX 13, 92, 353, 102
@@ -104,7 +110,7 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,16,44,116,10
     CONTROL         "&Encrypt files",IDC_ENCRYPT,"Button",BS_AUTOCHECKBOX | WS_GROUP | WS_TABSTOP,16,59,51,10
     CONTROL         "",1308,"Static",SS_ETCHEDHORZ | WS_GROUP,9,75,259,1
-    PUSHBUTTON      "&Configure…",IDC_CONFIG,8,84,50,14,WS_GROUP
+    PUSHBUTTON      "&Configureâ€¦",IDC_CONFIG,8,84,50,14,WS_GROUP
     DEFPUSHBUTTON   "OK",IDOK,163,84,50,14,WS_GROUP
     PUSHBUTTON      "Cancel",IDCANCEL,218,84,50,14
 END
@@ -240,8 +246,8 @@ STRINGTABLE
 BEGIN
     IDS_RUNEXEQUESTION      "You are about to download and execute file %s.\r\nThis file comes from untrusted source and may damage your computer.\r\nDo you want to download and run the file?"
     IDS_RUNEXEBUTTONS       "6\t&Run\t7\tDo&n't run"
-    IDS_TRAVERSING          "Reading %.64s directory structure, please wait…"
-    IDS_LISTING             "Listing %.64s directory, please wait…"
+    IDS_TRAVERSING          "Reading %.64s directory structure, please waitâ€¦"
+    IDS_LISTING             "Listing %.64s directory, please waitâ€¦"
     IDS_MKDIRFAIL           "Directory could not be created."
     IDS_MKDIRINVALIDPATHTYPE 
                             "Sorry, this plugin is not able to create directory on disk or archive path."
@@ -250,7 +256,7 @@ BEGIN
     IDS_TCNOTFOUND          "No suitable Total Commander plugin found.\r\nMake sure that a Total Commander plugin is located in the same directory and it has appropriate extension."
     IDS_EXCEPTION           "Exception raised in plugin %s."
     IDS_UNPACK              "Unpacking Archive"
-    IDS_PREPARING           "preparing…"
+    IDS_PREPARING           "preparingâ€¦"
     IDS_EXTRACTING          "extracting %s"
     IDS_SKIPPING            "skipping %s"
     IDS_ASKVOLUME           "Please insert disk containing"
@@ -261,11 +267,11 @@ STRINGTABLE
 BEGIN
     IDS_COMMONFILTER        "Supported files|*.wfx;*.wlx;*.wcx;*.zip|File system plugins (*.wfx)|*.wfx|Lister plugins (*.wlx)|*.wlx|Packer plugins (*.wcx)|*.wcx|Plugin archive (*.zip)|*.zip|All files (*.*)|*.*|"
     IDS_INSTALLQUESTION     "No suitable Total Commander plugin found.\r\nDo you want to install a new plugin?"
-    IDS_SAVECFG             "You have the automatic configuration save on exit option turned off.\r\nPlease don’t forget to save your configuration manually to prevent plugin configuration loss."
+    IDS_SAVECFG             "You have the automatic configuration save on exit option turned off.\r\nPlease donâ€™t forget to save your configuration manually to prevent plugin configuration loss."
     IDS_COMMONFILTER64      "Supported files|*.wfx64;*.wlx64;*.wcx64;*.zip|File system plugins (*.wfx64)|*.wfx64|Lister plugins (*.wlx64)|*.wlx64|Packer plugins (*.wcx64)|*.wcx64|Plugin archive (*.zip)|*.zip|All files (*.*)|*.*|"
     IDS_BADZIP              "Unsupported ZIP archive."
     IDS_RUNBUTTONS          "1\t&Launch\t2\t&Cancel"
-    IDS_RUNELEVATED         "The plugin cannot be unpacked to the destination directory because you don’t have the required privileges.\r\nDo you want to launch elevated instance of the Altap Salamander?"
+    IDS_RUNELEVATED         "The plugin cannot be unpacked to the destination directory because you donâ€™t have the required privileges.\r\nDo you want to launch elevated instance of the Altap Salamander?"
     IDS_MAKEVALID           "The file contains characters in its name that are invalid on the local file system. Do you want the file to be automatically renamed to make the name valid?"
     IDS_UNKERROR            "Unknown error."
     IDS_FAILRMDIR           "Failed to remove directory."
@@ -293,19 +299,19 @@ BEGIN
     IDS_ADDING              "adding %s"
     IDS_DELETE              "Delete Archive Entries"
     IDS_REMOVING            "removing %s"
-    IDS_CANCELLING          "cancelling, please wait…"
+    IDS_CANCELLING          "cancelling, please waitâ€¦"
     IDS_ROOTDIRLISTFAIL     "Failed to list the root directory."
 END
 
 STRINGTABLE
 BEGIN
-    IDS_SHOWLOG             "Show Log…"
+    IDS_SHOWLOG             "Show Logâ€¦"
     IDS_LOGWINDOWTITLE      "%s Logs"
     IDS_LOCALIZEDNAME       "Total Commander Proxy"
     IDS_DESCRIPTION         "Interface for plugins originally designed for Total Commander."
 END
 
-#endif    // English (United States) resources
+#endif    // Neutral resources
 /////////////////////////////////////////////////////////////////////////////
 
 
@@ -315,7 +321,10 @@ END
 //
 // Generated from the TEXTINCLUDE 3 resource.
 //
-
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_NEU)
+LANGUAGE LANG_NEUTRAL,SUBLANG_NEUTRAL
+#include "lang.rc2"   // non-Microsoft Visual C++ edited resources
+#endif
 
 /////////////////////////////////////////////////////////////////////////////
 #endif    // not APSTUDIO_INVOKED

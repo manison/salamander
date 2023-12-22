@@ -2,7 +2,7 @@
 
 
 #include "resource.h"
-#include "reslang.h"
+#include "lang\lang.rh"
 #include "dialogimpl.h"
 
 

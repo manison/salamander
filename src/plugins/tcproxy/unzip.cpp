@@ -3,7 +3,7 @@
 #include "globals.h"
 #include "salplug.h"
 #include "spl_zlib.h"
-#include "reslang.h"
+#include "lang\lang.rh"
 #include "utils.h"
 
 

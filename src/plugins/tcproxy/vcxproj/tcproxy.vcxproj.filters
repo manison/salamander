@@ -99,18 +99,6 @@
     <ClCompile Include="..\verinfo.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\salamand\plugins\shared\auxtools.cpp">
-      <Filter>shared</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\..\salamand\plugins\shared\dbg.cpp">
-      <Filter>shared</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\..\salamand\plugins\shared\mhandles.cpp">
-      <Filter>shared</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\..\salamand\plugins\shared\winliblt.cpp">
-      <Filter>shared</Filter>
-    </ClCompile>
     <ClCompile Include="..\strconv.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -119,6 +107,18 @@
     </ClCompile>
     <ClCompile Include="..\logwindow.cpp">
       <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\shared\auxtools.cpp">
+      <Filter>shared</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\shared\dbg.cpp">
+      <Filter>shared</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\shared\mhandles.cpp">
+      <Filter>shared</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\shared\winliblt.cpp">
+      <Filter>shared</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -203,51 +203,6 @@
     <ClInclude Include="..\version.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\..\salamand\plugins\shared\arraylt.h">
-      <Filter>shared</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\salamand\plugins\shared\auxtools.h">
-      <Filter>shared</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\salamand\plugins\shared\dbg.h">
-      <Filter>shared</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\salamand\plugins\shared\mhandles.h">
-      <Filter>shared</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\salamand\plugins\shared\spl_arc.h">
-      <Filter>shared</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\salamand\plugins\shared\spl_base.h">
-      <Filter>shared</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\salamand\plugins\shared\spl_com.h">
-      <Filter>shared</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\salamand\plugins\shared\spl_fs.h">
-      <Filter>shared</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\salamand\plugins\shared\spl_gen.h">
-      <Filter>shared</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\salamand\plugins\shared\spl_gui.h">
-      <Filter>shared</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\salamand\plugins\shared\spl_menu.h">
-      <Filter>shared</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\salamand\plugins\shared\spl_thum.h">
-      <Filter>shared</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\salamand\plugins\shared\spl_vers.h">
-      <Filter>shared</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\salamand\plugins\shared\spl_view.h">
-      <Filter>shared</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\salamand\plugins\shared\winliblt.h">
-      <Filter>shared</Filter>
-    </ClInclude>
     <ClInclude Include="..\shim_mediaaudio.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -272,35 +227,57 @@
     <ClInclude Include="..\logwindow.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="..\res\dir.ico">
-      <Filter>Resource Files</Filter>
-    </None>
-    <None Include="..\res\file.ico">
-      <Filter>Resource Files</Filter>
-    </None>
-    <None Include="..\res\OpenFolder.ico">
-      <Filter>Resource Files</Filter>
-    </None>
-    <None Include="..\res\tc_sal.ico">
-      <Filter>Resource Files</Filter>
-    </None>
-    <None Include="..\res\viewer.ico">
-      <Filter>Resource Files</Filter>
-    </None>
-    <None Include="res\pinkflag.ico">
-      <Filter>Resource Files</Filter>
-    </None>
-    <None Include="..\res\pinkflag.ico">
-      <Filter>Resource Files</Filter>
-    </None>
+    <ClInclude Include="..\..\shared\arraylt.h">
+      <Filter>shared</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\shared\auxtools.h">
+      <Filter>shared</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\shared\dbg.h">
+      <Filter>shared</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\shared\mhandles.h">
+      <Filter>shared</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\shared\spl_arc.h">
+      <Filter>shared</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\shared\spl_base.h">
+      <Filter>shared</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\shared\spl_com.h">
+      <Filter>shared</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\shared\spl_fs.h">
+      <Filter>shared</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\shared\spl_gen.h">
+      <Filter>shared</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\shared\spl_gui.h">
+      <Filter>shared</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\shared\spl_menu.h">
+      <Filter>shared</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\shared\spl_thum.h">
+      <Filter>shared</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\shared\spl_vers.h">
+      <Filter>shared</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\shared\spl_view.h">
+      <Filter>shared</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\shared\winliblt.h">
+      <Filter>shared</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="..\tcfs.rc">
       <Filter>Resource Files</Filter>
     </ResourceCompile>
-    <ResourceCompile Include="..\version.rc2">
+    <ResourceCompile Include="..\tcproxy.rc">
       <Filter>Resource Files</Filter>
     </ResourceCompile>
   </ItemGroup>

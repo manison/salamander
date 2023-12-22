@@ -9,7 +9,7 @@
 
 #include "dialogimpl.h"
 #include "resource.h"
-#include "reslang.h"
+#include "lang\lang.rh"
 
 
 class CLogWindow : CDialogImpl

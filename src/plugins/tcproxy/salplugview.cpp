@@ -4,7 +4,7 @@
 #include "tclist.h"
 #include "globals.h"
 #include "utils.h"
-#include "reslang.h"
+#include "lang\lang.rh"
 #include "dialogimpl.h"
 
 

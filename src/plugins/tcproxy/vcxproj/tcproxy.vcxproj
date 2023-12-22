@@ -211,12 +211,8 @@
     <ClInclude Include="..\..\shared\winliblt.h" />
   </ItemGroup>
   <ItemGroup>
-    <ResourceCompile Include="..\version.rc2">
-      <FileType>RC</FileType>
-      <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">_USRDLL;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">_USRDLL;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-    </ResourceCompile>
     <ResourceCompile Include="..\tcfs.rc" />
+    <ResourceCompile Include="..\tcproxy.rc" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="lang_tcproxy.vcxproj">

@@ -4,7 +4,7 @@
 #include "tcpack.h"
 #include "globals.h"
 #include "utils.h"
-#include "reslang.h"
+#include "lang\lang.rh"
 #include "requestdlg.h"
 #include "dynlist.h"
 #include "tcplug.h"

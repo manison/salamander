@@ -49,7 +49,7 @@ LANGUAGE LANG_CZECH, SUBLANG_DEFAULT
 
 STRINGTABLE
 BEGIN
-    IDS_OLDSALAMANDER       "This plugin requires Altap Salamander 4.0 or later."
+    IDS_OLDSALAMANDER       "This plugin requires Open Salamander 5.0 or later."
 END
 
 #endif    // Czech (Czech Republic) resources
