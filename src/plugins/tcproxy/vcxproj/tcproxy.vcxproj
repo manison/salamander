@@ -132,10 +132,7 @@
     <ClCompile Include="..\logwindow.cpp" />
     <ClCompile Include="..\newarcdlg.cpp" />
     <ClCompile Include="..\precomp.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
+      <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="..\progressdlg.cpp" />
     <ClCompile Include="..\requestdlg.cpp" />
@@ -156,10 +153,10 @@
     <ClCompile Include="..\unzip.cpp" />
     <ClCompile Include="..\utils.cpp" />
     <ClCompile Include="..\verinfo.cpp" />
-    <ClCompile Include="..\..\..\salamand\plugins\shared\auxtools.cpp" />
-    <ClCompile Include="..\..\..\salamand\plugins\shared\dbg.cpp" />
-    <ClCompile Include="..\..\..\salamand\plugins\shared\mhandles.cpp" />
-    <ClCompile Include="..\..\..\salamand\plugins\shared\winliblt.cpp" />
+    <ClCompile Include="..\..\shared\auxtools.cpp" />
+    <ClCompile Include="..\..\shared\dbg.cpp" />
+    <ClCompile Include="..\..\shared\mhandles.cpp" />
+    <ClCompile Include="..\..\shared\winliblt.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\coll.h" />
@@ -197,37 +194,28 @@
     <ClInclude Include="..\utils.h" />
     <ClInclude Include="..\verinfo.h" />
     <ClInclude Include="..\version.h" />
-    <ClInclude Include="..\..\..\salamand\plugins\shared\arraylt.h" />
-    <ClInclude Include="..\..\..\salamand\plugins\shared\auxtools.h" />
-    <ClInclude Include="..\..\..\salamand\plugins\shared\dbg.h" />
-    <ClInclude Include="..\..\..\salamand\plugins\shared\mhandles.h" />
-    <ClInclude Include="..\..\..\salamand\plugins\shared\spl_arc.h" />
-    <ClInclude Include="..\..\..\salamand\plugins\shared\spl_base.h" />
-    <ClInclude Include="..\..\..\salamand\plugins\shared\spl_com.h" />
-    <ClInclude Include="..\..\..\salamand\plugins\shared\spl_fs.h" />
-    <ClInclude Include="..\..\..\salamand\plugins\shared\spl_gen.h" />
-    <ClInclude Include="..\..\..\salamand\plugins\shared\spl_gui.h" />
-    <ClInclude Include="..\..\..\salamand\plugins\shared\spl_menu.h" />
-    <ClInclude Include="..\..\..\salamand\plugins\shared\spl_thum.h" />
-    <ClInclude Include="..\..\..\salamand\plugins\shared\spl_vers.h" />
-    <ClInclude Include="..\..\..\salamand\plugins\shared\spl_view.h" />
-    <ClInclude Include="..\..\..\salamand\plugins\shared\winliblt.h" />
+    <ClInclude Include="..\..\shared\arraylt.h" />
+    <ClInclude Include="..\..\shared\auxtools.h" />
+    <ClInclude Include="..\..\shared\dbg.h" />
+    <ClInclude Include="..\..\shared\mhandles.h" />
+    <ClInclude Include="..\..\shared\spl_arc.h" />
+    <ClInclude Include="..\..\shared\spl_base.h" />
+    <ClInclude Include="..\..\shared\spl_com.h" />
+    <ClInclude Include="..\..\shared\spl_fs.h" />
+    <ClInclude Include="..\..\shared\spl_gen.h" />
+    <ClInclude Include="..\..\shared\spl_gui.h" />
+    <ClInclude Include="..\..\shared\spl_menu.h" />
+    <ClInclude Include="..\..\shared\spl_thum.h" />
+    <ClInclude Include="..\..\shared\spl_vers.h" />
+    <ClInclude Include="..\..\shared\spl_view.h" />
+    <ClInclude Include="..\..\shared\winliblt.h" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="..\res\dir.ico" />
-    <None Include="..\res\file.ico" />
-    <None Include="..\res\OpenFolder.ico" />
-    <None Include="..\res\pinkflag.ico" />
-    <None Include="..\res\tc_sal.ico" />
-    <None Include="res\pinkflag.ico" />
     <ResourceCompile Include="..\version.rc2">
       <FileType>RC</FileType>
       <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">_USRDLL;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">_USRDLL;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ResourceCompile>
-    <None Include="..\res\viewer.ico" />
-  </ItemGroup>
-  <ItemGroup>
     <ResourceCompile Include="..\tcfs.rc" />
   </ItemGroup>
   <ItemGroup>
