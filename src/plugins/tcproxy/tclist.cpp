@@ -174,7 +174,7 @@ HRESULT CTcListPlugin::GetDetectString(
 		{
 			break;
 		}
-		else if ((WCHAR *)s == L'\0')
+		else if (*(WCHAR *)s == L'\0')
 		{
 			break;
 		}
