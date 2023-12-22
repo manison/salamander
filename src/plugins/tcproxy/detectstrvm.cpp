@@ -195,7 +195,7 @@ bool FrontEnd::Parse()
 
 TreeNode * FrontEnd::ParseOperand()
 {
-	TreeNode *pNode;	
+	TreeNode *pNode;
 
 	switch (m_token.type)
 	{
@@ -272,7 +272,7 @@ TreeNode * FrontEnd::ParseOperand()
 
 		case TokenLeftPar:
 			if (!NextToken())
-				return false;
+				return NULL;
 			pNode = ParseStatement();
 			if (m_token.type != TokenRightPar)
 			{
@@ -282,7 +282,7 @@ TreeNode * FrontEnd::ParseOperand()
 			else if (!NextToken())
 			{
 				delete pNode;
-				return false;
+				return NULL;
 			}
 			return pNode;
 	
