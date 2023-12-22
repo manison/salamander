@@ -239,7 +239,6 @@ BEGIN
     IDS_TARGETDIR           "Target directory:"
     IDS_URL                 "URL:"
     IDS_DOWNLOADERR         "There was an error downloading file %.64s."
-    IDS_BUGMSG              "The Total Commander Proxy plugin has become unstable.\r\nPlease send us a bug report."
 END
 
 STRINGTABLE

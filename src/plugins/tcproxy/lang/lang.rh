@@ -19,7 +19,6 @@
 #define IDS_TARGETDIR                   108
 #define IDS_URL                         109
 #define IDS_DOWNLOADERR                 110
-#define IDS_BUGMSG                      111
 #define IDS_RUNEXEQUESTION              112
 #define IDS_RUNEXEBUTTONS               113
 #define IDS_TRAVERSING                  114

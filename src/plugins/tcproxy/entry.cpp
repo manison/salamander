@@ -60,15 +60,8 @@ WINAPI SalamanderPluginEntry(
 		return NULL;
 	SetLangInstance(hLangInst);
 
-	{
-		TCHAR szBugMsg[256];
-		LoadString(GetLangInstance(), IDS_BUGMSG, szBugMsg, COUNTOF(szBugMsg));
-		SalamanderGeneral->SetPluginBugReportInfo(szBugMsg,
-			TEXT("support@manison.cz"));
-	}
-
 	// set plugin home-page URL
-	salamander->SetPluginHomePageURL(TEXT("www.manison.cz"));
+	salamander->SetPluginHomePageURL(TEXT("www.altap.cz"));
 
 	HRESULT hr;
 	hr = InitializeTcPlug();
