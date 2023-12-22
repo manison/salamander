@@ -1,6 +1,6 @@
 #include "precomp.h"
 #include "utils.h"
-#include "reslang.h"
+#include "lang\lang.rh"
 #include "tcfs.h"
 #include "tclist.h"
 #include "tcpack.h"

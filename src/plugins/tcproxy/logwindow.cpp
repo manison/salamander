@@ -6,7 +6,7 @@
 */
 
 #include "precomp.h"
-#include "reslang.h"
+#include "lang\lang.rh"
 #include "globals.h"
 #include "logwindow.h"
 
