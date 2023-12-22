@@ -496,7 +496,7 @@ protected:
 	static int __stdcall ProcessDataProc(char *FileName, int Size);
 	friend class CArchiveHandle;
 
-	CCopyMoveItem * CPluginInterfaceForArchiver::IsInList(
+	CCopyMoveItem * IsInList(
 		__in CCopyMoveList &fileList,
 		__in LPCTSTR pszNameInArchive);
 
