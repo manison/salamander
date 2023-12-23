@@ -2839,6 +2839,7 @@ BOOL CCertificateTableDumper::ReadNextCertificateEntry(BinaryReader& reader, CFi
         if (cert->wCertificateType == WIN_CERT_TYPE_PKCS_SIGNED_DATA)
         {
             outStream->fprintf("PKCS#7 SignedData\n");
+            DumpPkcs7SignedData(cert->bCertificate, remainingLength, outStream);
         }
         else
         {
@@ -2971,4 +2972,149 @@ BOOL CCertificateTableDumper::GetDigestData(const void* mapping, DWORD size, BOO
     }
 
     return TRUE;
+}
+
+void CCertificateTableDumper::DumpPkcs7SignedData(const BYTE* data, DWORD length, CFileStream* outStream)
+{
+    CERT_BLOB blob =
+    {
+        .cbData = length,
+        .pbData = (BYTE *)data
+    };
+
+    DWORD dwMsgAndCertEncodingType, dwContentType, pdwFormatType;
+    HCERTSTORE hCertStore;
+    HCRYPTMSG hMsg;
+
+    BOOL res = CryptQueryObject(
+        CERT_QUERY_OBJECT_BLOB,
+        &blob,
+        CERT_QUERY_CONTENT_FLAG_PKCS7_SIGNED,
+        CERT_QUERY_FORMAT_FLAG_BINARY,
+        0, // dwFlags
+        &dwMsgAndCertEncodingType,
+        &dwContentType,
+        &pdwFormatType,
+        &hCertStore,
+        &hMsg,
+        NULL);
+    if (!res)
+    {
+        return;
+    }
+
+    DumpSignerInfo(hMsg, hCertStore, outStream);
+
+    CertCloseStore(hCertStore, 0);
+}
+
+void CCertificateTableDumper::DumpSignerInfo(HCRYPTMSG hMsg, HCERTSTORE hCertStore, CFileStream* outStream)
+{
+    BOOL res;
+    DWORD cbSignerInfo;
+    PCMSG_SIGNER_INFO pSignerInfo;
+
+    res = CryptMsgGetParam(
+        hMsg,
+        CMSG_SIGNER_INFO_PARAM,
+        0,
+        NULL,
+        &cbSignerInfo);
+    if (!res)
+    {
+        return;
+    }
+
+    pSignerInfo = (PCMSG_SIGNER_INFO)malloc(cbSignerInfo);
+    res = CryptMsgGetParam(
+        hMsg,
+        CMSG_SIGNER_INFO_PARAM,
+        0,
+        (void *)pSignerInfo,
+        &cbSignerInfo);
+    if (res)
+    {
+        DumpSignerCertificate(pSignerInfo, hCertStore, outStream);
+    }
+
+    free(pSignerInfo);
+}
+
+void CCertificateTableDumper::DumpSignerCertificate(PCMSG_SIGNER_INFO pSignerInfo, HCERTSTORE hCertStore, CFileStream* outStream)
+{
+    CERT_INFO certInfo =
+    {
+        .SerialNumber = pSignerInfo->SerialNumber,
+        .Issuer = pSignerInfo->Issuer,
+    };
+
+    PCCERT_CONTEXT pCertContext;
+
+    pCertContext = CertFindCertificateInStore(
+        hCertStore,
+        X509_ASN_ENCODING | PKCS_7_ASN_ENCODING,
+        0,
+        CERT_FIND_SUBJECT_CERT,
+        (PVOID)&certInfo,
+        NULL);
+    if (!pCertContext)
+    {
+        return;
+    }
+
+    outStream->fprintf("    Signer certificate:\n");
+    DumpCertificate(pCertContext, outStream);
+
+    CertFreeCertificateContext(pCertContext);
+}
+
+void CCertificateTableDumper::DumpCertificate(PCCERT_CONTEXT pCertContext, CFileStream* outStream)
+{
+    outStream->fprintf("      Serial number: ");
+    DWORD len = pCertContext->pCertInfo->SerialNumber.cbData;
+    for (DWORD n = 0; n < len; n++)
+    {
+        outStream->fprintf("%02x ", pCertContext->pCertInfo->SerialNumber.pbData[len - (n + 1)]);
+    }
+    outStream->fprintf("\n");
+
+    outStream->fprintf("      Subject: ");
+    DumpCertificateName(pCertContext, 0, outStream);
+    outStream->fprintf("\n");
+
+    outStream->fprintf("      Issuer: ");
+    DumpCertificateName(pCertContext, CERT_NAME_ISSUER_FLAG, outStream);
+    outStream->fprintf("\n");
+}
+
+void CCertificateTableDumper::DumpCertificateName(PCCERT_CONTEXT pCertContext, DWORD dwFlags, CFileStream* outStream)
+{
+    constexpr DWORD dwType = CERT_NAME_RDN_TYPE;
+    DWORD dwStrType = CERT_X500_NAME_STR | CERT_NAME_STR_REVERSE_FLAG;
+    DWORD len;
+    len = CertGetNameString(
+        pCertContext,
+        dwType,
+        dwFlags,
+        &dwStrType,
+        NULL,
+        0);
+    if (len == 0)
+    {
+        return;
+    }
+
+    TCHAR* name = (TCHAR *)malloc(len * sizeof(TCHAR));
+    if (CertGetNameString(
+        pCertContext,
+        dwType,
+        dwFlags,
+        &dwStrType,
+        name,
+        len))
+    {
+        outStream->fprintf("%s", name);
+    }
+
+    free(name);
 }
