@@ -587,6 +587,33 @@ private:
     void DumpSignerCertificate(PCMSG_SIGNER_INFO pSignerInfo, HCERTSTORE hCertStore, CFileStream* outStream);
     void DumpCertificate(PCCERT_CONTEXT pCertContext, CFileStream* outStream);
     void DumpCertificateName(PCCERT_CONTEXT pCertContext, DWORD dwFlags, CFileStream* outStream);
+    void DumpSignerAttributes(PCMSG_SIGNER_INFO pSignerInfo, CFileStream* outStream);
+    void DumpAttribute(PCRYPT_ATTRIBUTE pAttribute, CFileStream* outStream);
+
+    struct ATTRIBUTE_DUMP_INFO
+    {
+        LPCSTR oid;
+        DWORD flags;
+        void (*fn)(const void*, DWORD, const char*, CFileStream*);
+    };
+
+    void DumpAttribute(PCRYPT_ATTRIBUTE pAttribute, const ATTRIBUTE_DUMP_INFO* dumper, const char* indent, CFileStream* outStream);
+    void DumpOidFriendly(const char* oid, CFileStream* outStream);
+
+    struct OID_NAME
+    {
+        LPCSTR oid;
+        LPCWSTR name;
+    };
+
+    static const OID_NAME HardcodedOidNames[];
+
+    static constexpr DWORD ADI_NONE = 0;
+    static constexpr DWORD ADI_DONT_DECODE = 1;
+
+    static const ATTRIBUTE_DUMP_INFO AttributeDumpInfos[];
+    static void DumpSpcSpOpusInfo(const void* pStruct, DWORD cbStruct, const char* indent, CFileStream* outStream);
+    static void DumpSpcLink(const SPC_LINK* link, CFileStream* outStream);
 
     BOOL UpdateDigest(const void* data, DWORD len);
 

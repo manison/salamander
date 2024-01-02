@@ -3035,6 +3035,7 @@ void CCertificateTableDumper::DumpSignerInfo(HCRYPTMSG hMsg, HCERTSTORE hCertSto
     if (res)
     {
         DumpSignerCertificate(pSignerInfo, hCertStore, outStream);
+        DumpSignerAttributes(pSignerInfo, outStream);
     }
 
     free(pSignerInfo);
@@ -3117,4 +3118,141 @@ void CCertificateTableDumper::DumpCertificateName(PCCERT_CONTEXT pCertContext, D
     }
 
     free(name);
+}
+
+void CCertificateTableDumper::DumpSignerAttributes(PCMSG_SIGNER_INFO pSignerInfo, CFileStream* outStream)
+{
+    if (pSignerInfo->AuthAttrs.cAttr > 0)
+    {
+        outStream->fprintf("    Authenticated Attributes:\n");
+        for (DWORD i = 0; i < pSignerInfo->AuthAttrs.cAttr; i++)
+        {
+            DumpAttribute(&pSignerInfo->AuthAttrs.rgAttr[i], outStream);
+        }
+    }
+}
+
+const CCertificateTableDumper::ATTRIBUTE_DUMP_INFO CCertificateTableDumper::AttributeDumpInfos[] =
+{
+    {SPC_SP_OPUS_INFO_OBJID, CCertificateTableDumper::ADI_NONE, &CCertificateTableDumper::DumpSpcSpOpusInfo},
+};
+
+void CCertificateTableDumper::DumpAttribute(PCRYPT_ATTRIBUTE pAttribute, CFileStream* outStream)
+{
+    outStream->fprintf("      ");
+    DumpOidFriendly(pAttribute->pszObjId, outStream);
+    outStream->fprintf("\n");
+
+    const auto* p = AttributeDumpInfos;
+    const auto* pmax = p + _countof(AttributeDumpInfos);
+    while (p < pmax)
+    {
+        if (strcmp(pAttribute->pszObjId, p->oid) == 0)
+        {
+            DumpAttribute(pAttribute, p, "        ", outStream);
+            break;
+        }
+        ++p;
+    }
+}
+
+void CCertificateTableDumper::DumpAttribute(PCRYPT_ATTRIBUTE pAttribute, const ATTRIBUTE_DUMP_INFO* dumper, const char* indent, CFileStream* outStream)
+{
+    BOOL res;
+    void* pStruct;
+    DWORD cbStruct;
+
+    if (!(dumper->flags & CCertificateTableDumper::ADI_DONT_DECODE))
+    {
+        res = CryptDecodeObjectEx(
+            X509_ASN_ENCODING | PKCS_7_ASN_ENCODING,
+            dumper->oid,
+            pAttribute->rgValue->pbData,
+            pAttribute->rgValue->cbData,
+            CRYPT_DECODE_ALLOC_FLAG | CRYPT_DECODE_NOCOPY_FLAG,
+            nullptr,
+            &pStruct,
+            &cbStruct);
+        if (res)
+        {
+            dumper->fn(pStruct, cbStruct, indent, outStream);
+            LocalFree(pStruct);
+        }
+    }
+}
+
+void CCertificateTableDumper::DumpSpcSpOpusInfo(const void* pStruct, DWORD cbStruct, const char* indent, CFileStream* outStream)
+{
+    auto opusInfo = reinterpret_cast<const SPC_SP_OPUS_INFO *>(pStruct);
+    outStream->fprintf("%sProgram Name:", indent);
+    if (opusInfo->pwszProgramName != nullptr && *opusInfo->pwszProgramName != L'\0')
+    {
+        outStream->fprintf(" %ls", opusInfo->pwszProgramName);
+    }
+    outStream->fprintf("\n%sMore Info:", indent);
+    DumpSpcLink(opusInfo->pMoreInfo, outStream);
+    outStream->fprintf("\n%sPublisher Info:", indent);
+    DumpSpcLink(opusInfo->pPublisherInfo, outStream);
+    outStream->fprintf("\n");
+}
+
+void CCertificateTableDumper::DumpSpcLink(const SPC_LINK* link, CFileStream* outStream)
+{
+    if (link != nullptr)
+    {
+        switch (link->dwLinkChoice)
+        {
+        case SPC_URL_LINK_CHOICE:
+            outStream->fprintf(" URL:%ls", link->pwszUrl);
+            break;
+        case SPC_MONIKER_LINK_CHOICE:
+            outStream->fprintf(" moniker");
+            break;
+        case SPC_FILE_LINK_CHOICE:
+            outStream->fprintf(" file:%ls", link->pwszFile);
+            break;
+        default:
+            outStream->fprintf(" unknown (%u)", link->dwLinkChoice);
+            break;
+        }
+    }
+}
+
+const CCertificateTableDumper::OID_NAME CCertificateTableDumper::HardcodedOidNames[] =
+{
+    {SPC_SP_OPUS_INFO_OBJID, L"SpcSpOpusInfo"},
+    {SPC_STATEMENT_TYPE_OBJID, L"SpcStatementType"},
+};
+
+void CCertificateTableDumper::DumpOidFriendly(const char* oid, CFileStream* outStream)
+{
+    auto oidInfo = CryptFindOIDInfo(CRYPT_OID_INFO_OID_KEY, (void *)oid, CRYPT_OID_DISABLE_SEARCH_DS_FLAG);
+    LPCWSTR name = nullptr;
+    if (oidInfo != nullptr && oidInfo->pwszName != nullptr && *oidInfo->pwszName != L'\0')
+    {
+        name = oidInfo->pwszName;
+    }
+    else
+    {
+        const OID_NAME* p = HardcodedOidNames;
+        const OID_NAME* pmax = p + _countof(HardcodedOidNames);
+        while (p < pmax)
+        {
+            if (strcmp(oid, p->oid) == 0)
+            {
+                name = p->name;
+                break;
+            }
+            ++p;
+        }
+    }
+
+    if (name == nullptr)
+    {
+        outStream->fprintf("%s", oid);
+    }
+    else
+    {
+        outStream->fprintf("%ls (%s)", name, oid);
+    }
 }
