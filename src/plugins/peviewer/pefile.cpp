@@ -3004,6 +3004,7 @@ void CCertificateTableDumper::DumpPkcs7SignedData(const BYTE* data, DWORD length
     }
 
     DumpSignerInfo(hMsg, hCertStore, outStream);
+    DumpContent(hMsg, outStream);
 
     CertCloseStore(hCertStore, 0);
 }
@@ -3041,6 +3042,38 @@ void CCertificateTableDumper::DumpSignerInfo(HCRYPTMSG hMsg, HCERTSTORE hCertSto
     free(pSignerInfo);
 }
 
+void CCertificateTableDumper::DumpContent(HCRYPTMSG hMsg, CFileStream* outStream)
+{
+    BOOL res;
+    DWORD cbContent;
+    void *pContent;
+
+    res = CryptMsgGetParam(
+        hMsg,
+        CMSG_CONTENT_PARAM,
+        0,
+        NULL,
+        &cbContent);
+    if (!res)
+    {
+        return;
+    }
+
+    pContent = malloc(cbContent);
+    res = CryptMsgGetParam(
+        hMsg,
+        CMSG_CONTENT_PARAM,
+        0,
+        pContent,
+        &cbContent);
+    if (res)
+    {
+        DumpObject(pContent, cbContent, SPC_INDIRECT_DATA_OBJID, "    ", outStream);
+    }
+
+    free(pContent);
+}
+
 void CCertificateTableDumper::DumpSignerCertificate(PCMSG_SIGNER_INFO pSignerInfo, HCERTSTORE hCertStore, CFileStream* outStream)
 {
     CERT_INFO certInfo =
@@ -3075,7 +3108,7 @@ void CCertificateTableDumper::DumpCertificate(PCCERT_CONTEXT pCertContext, CFile
     DWORD len = pCertContext->pCertInfo->SerialNumber.cbData;
     for (DWORD n = 0; n < len; n++)
     {
-        outStream->fprintf("%02x ", pCertContext->pCertInfo->SerialNumber.pbData[len - (n + 1)]);
+        outStream->fprintf("%02x", pCertContext->pCertInfo->SerialNumber.pbData[len - (n + 1)]);
     }
     outStream->fprintf("\n");
 
@@ -3130,12 +3163,75 @@ void CCertificateTableDumper::DumpSignerAttributes(PCMSG_SIGNER_INFO pSignerInfo
             DumpAttribute(&pSignerInfo->AuthAttrs.rgAttr[i], outStream);
         }
     }
+
+    if (pSignerInfo->UnauthAttrs.cAttr > 0)
+    {
+        outStream->fprintf("    Unauthenticated Attributes:\n");
+        for (DWORD i = 0; i < pSignerInfo->UnauthAttrs.cAttr; i++)
+        {
+            DumpAttribute(&pSignerInfo->UnauthAttrs.rgAttr[i], outStream);
+        }
+    }
 }
 
 const CCertificateTableDumper::ATTRIBUTE_DUMP_INFO CCertificateTableDumper::AttributeDumpInfos[] =
 {
-    {SPC_SP_OPUS_INFO_OBJID, CCertificateTableDumper::ADI_NONE, &CCertificateTableDumper::DumpSpcSpOpusInfo},
+    {SPC_SP_OPUS_INFO_OBJID, &CCertificateTableDumper::DumpSpcSpOpusInfo},
+    {SPC_INDIRECT_DATA_OBJID, &CCertificateTableDumper::DumpSpcIndirectData},
+    {SPC_PE_IMAGE_DATA_OBJID, &CCertificateTableDumper::DumpSpcPEImageData},
+    {szOID_RFC3161_counterSign, &CCertificateTableDumper::DumpRFC3161CounterSignature, TIMESTAMP_INFO},
 };
+
+const CCertificateTableDumper::ATTRIBUTE_DUMP_INFO* CCertificateTableDumper::FindDumperByOid(LPCSTR oid)
+{
+    const auto* p = AttributeDumpInfos;
+    const auto* pmax = p + _countof(AttributeDumpInfos);
+    while (p < pmax)
+    {
+        if (strcmp(oid, p->oid) == 0)
+        {
+            return p;
+        }
+        ++p;
+    }
+    return nullptr;
+}
+
+void CCertificateTableDumper::DumpObject(const void *data, DWORD len, const ATTRIBUTE_DUMP_INFO* dumper, const char* indent, CFileStream* outStream)
+{
+    BOOL res;
+    void* pStruct;
+    DWORD cbStruct;
+
+    if (dumper == nullptr)
+    {
+        return;
+    }
+
+    if (!(dumper->flags & CCertificateTableDumper::ADI_DONT_DECODE))
+    {
+        LPCSTR oid = dumper->decodeOid ? dumper->decodeOid : dumper->oid;
+        res = CryptDecodeObjectEx(
+            X509_ASN_ENCODING | PKCS_7_ASN_ENCODING,
+            dumper->oid,
+            reinterpret_cast<const BYTE *>(data),
+            len,
+            CRYPT_DECODE_ALLOC_FLAG | CRYPT_DECODE_NOCOPY_FLAG,
+            nullptr,
+            &pStruct,
+            &cbStruct);
+        if (res)
+        {
+            (this->*(dumper->fn))(pStruct, cbStruct, indent, outStream);
+            LocalFree(pStruct);
+        }
+    }
+}
+
+void CCertificateTableDumper::DumpObject(const void* data, DWORD len, LPCSTR oid, const char* indent, CFileStream* outStream)
+{
+    DumpObject(data, len, FindDumperByOid(oid), indent, outStream);
+}
 
 void CCertificateTableDumper::DumpAttribute(PCRYPT_ATTRIBUTE pAttribute, CFileStream* outStream)
 {
@@ -3143,42 +3239,13 @@ void CCertificateTableDumper::DumpAttribute(PCRYPT_ATTRIBUTE pAttribute, CFileSt
     DumpOidFriendly(pAttribute->pszObjId, outStream);
     outStream->fprintf("\n");
 
-    const auto* p = AttributeDumpInfos;
-    const auto* pmax = p + _countof(AttributeDumpInfos);
-    while (p < pmax)
-    {
-        if (strcmp(pAttribute->pszObjId, p->oid) == 0)
-        {
-            DumpAttribute(pAttribute, p, "        ", outStream);
-            break;
-        }
-        ++p;
-    }
+    auto dumper = FindDumperByOid(pAttribute->pszObjId);
+    DumpAttribute(pAttribute, dumper, "        ", outStream);
 }
 
 void CCertificateTableDumper::DumpAttribute(PCRYPT_ATTRIBUTE pAttribute, const ATTRIBUTE_DUMP_INFO* dumper, const char* indent, CFileStream* outStream)
 {
-    BOOL res;
-    void* pStruct;
-    DWORD cbStruct;
-
-    if (!(dumper->flags & CCertificateTableDumper::ADI_DONT_DECODE))
-    {
-        res = CryptDecodeObjectEx(
-            X509_ASN_ENCODING | PKCS_7_ASN_ENCODING,
-            dumper->oid,
-            pAttribute->rgValue->pbData,
-            pAttribute->rgValue->cbData,
-            CRYPT_DECODE_ALLOC_FLAG | CRYPT_DECODE_NOCOPY_FLAG,
-            nullptr,
-            &pStruct,
-            &cbStruct);
-        if (res)
-        {
-            dumper->fn(pStruct, cbStruct, indent, outStream);
-            LocalFree(pStruct);
-        }
-    }
+    DumpObject(pAttribute->rgValue->pbData, pAttribute->rgValue->cbData, dumper, indent, outStream);
 }
 
 void CCertificateTableDumper::DumpSpcSpOpusInfo(const void* pStruct, DWORD cbStruct, const char* indent, CFileStream* outStream)
@@ -3218,10 +3285,41 @@ void CCertificateTableDumper::DumpSpcLink(const SPC_LINK* link, CFileStream* out
     }
 }
 
+void CCertificateTableDumper::DumpSpcIndirectData(const void* pStruct, DWORD cbStruct, const char* indent, CFileStream* outStream)
+{
+    auto data = reinterpret_cast<const SPC_INDIRECT_DATA_CONTENT*>(pStruct);
+
+    outStream->fprintf("%sSPC Indirect Data:\n", indent);
+
+    DumpObject(data->Data.Value.pbData, data->Data.Value.cbData, data->Data.pszObjId, indent, outStream);
+
+    outStream->fprintf("%s  Digest Algorithm: ", indent);
+    DumpOidFriendly(data->DigestAlgorithm.pszObjId, outStream);
+    outStream->fprintf("\n%s  Digest: ", indent);
+    for (DWORD n = 0; n < data->Digest.cbData; n++)
+    {
+        outStream->fprintf("%02x", data->Digest.pbData[n]);
+    }
+    outStream->fprintf("\n");
+}
+
+void CCertificateTableDumper::DumpSpcPEImageData(const void* pStruct, DWORD cbStruct, const char* indent, CFileStream* outStream)
+{
+    auto data = reinterpret_cast<const SPC_PE_IMAGE_DATA*>(pStruct);
+}
+
+void CCertificateTableDumper::DumpRFC3161CounterSignature(const void* pStruct, DWORD cbStruct, const char* indent, CFileStream* outStream)
+{
+
+}
+
 const CCertificateTableDumper::OID_NAME CCertificateTableDumper::HardcodedOidNames[] =
 {
-    {SPC_SP_OPUS_INFO_OBJID, L"SpcSpOpusInfo"},
-    {SPC_STATEMENT_TYPE_OBJID, L"SpcStatementType"},
+    {SPC_SP_OPUS_INFO_OBJID, L"SPC SP Opus Info"},
+    {SPC_STATEMENT_TYPE_OBJID, L"SPC Statement Type"},
+    {SPC_INDIRECT_DATA_OBJID, L"SPC Indirect Data"},
+    {SPC_PE_IMAGE_DATA_OBJID, L"SPC PE Image Data"},
+    {szOID_RFC3161_counterSign, L"Authenticode Timestamp Countersignature (RFC3161)"},
 };
 
 void CCertificateTableDumper::DumpOidFriendly(const char* oid, CFileStream* outStream)
