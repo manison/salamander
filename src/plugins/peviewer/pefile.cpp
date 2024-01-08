@@ -2759,7 +2759,7 @@ int CCorMetadataDumper::GetAssemblyNameSortBoost(const CStringList::XCHAR* pszAs
 
 //
 // ****************************************************************************
-// CManifestResourceDumper
+// CCertificateTableDumper
 //
 
 #define INDENT_FMT          "%*s"
