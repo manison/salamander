@@ -3169,6 +3169,11 @@ void CCertificateTableDumper::DumpSignerAttributes(PCMSG_SIGNER_INFO pSignerInfo
         outStream->fprintf("    Unauthenticated Attributes:\n");
         for (DWORD i = 0; i < pSignerInfo->UnauthAttrs.cAttr; i++)
         {
+#if 0
+            FILE* f = fopen(timestamp.der", "wb");
+            fwrite(pSignerInfo->UnauthAttrs.rgAttr[i].rgValue->pbData, pSignerInfo->UnauthAttrs.rgAttr[i].rgValue->cbData, 1, f);
+            fclose(f);
+#endif
             DumpAttribute(&pSignerInfo->UnauthAttrs.rgAttr[i], outStream);
         }
     }
