@@ -3324,34 +3324,7 @@ void CCertificateTableDumper::DumpSpcPEImageData(const void* pStruct, DWORD cbSt
 
 void CCertificateTableDumper::DumpRFC3161CounterSignature(const void* pStruct, DWORD cbStruct, int indent, CFileStream* outStream)
 {
-    auto content = reinterpret_cast<const CRYPT_CONTENT_INFO*>(pStruct);
-
-    DWORD dwMsgAndCertEncodingType, dwContentType, pdwFormatType;
-    HCERTSTORE hCertStore;
-    HCRYPTMSG hMsg;
-
-    CERT_BLOB blob =
-    {
-        .cbData = cbStruct,
-        .pbData = (BYTE*)pStruct
-    };
-
-    BOOL res = CryptQueryObject(
-        CERT_QUERY_OBJECT_BLOB,
-        &blob,
-        CERT_QUERY_CONTENT_FLAG_PKCS7_SIGNED,
-        CERT_QUERY_FORMAT_FLAG_BINARY,
-        0, // dwFlags
-        &dwMsgAndCertEncodingType,
-        &dwContentType,
-        &pdwFormatType,
-        &hCertStore,
-        &hMsg,
-        NULL);
-    if (!res)
-    {
-        return;
-    }
+    DumpPkcs7SignedData(reinterpret_cast<const BYTE*>(pStruct), cbStruct, indent, outStream);
 }
 
 const CCertificateTableDumper::OID_NAME CCertificateTableDumper::HardcodedOidNames[] =
