@@ -2842,7 +2842,7 @@ BOOL CCertificateTableDumper::ReadNextCertificateEntry(BinaryReader& reader, CFi
         if (cert->wCertificateType == WIN_CERT_TYPE_PKCS_SIGNED_DATA)
         {
             outStream->fprintf("PKCS#7 SignedData\n");
-            DumpPkcs7SignedData(cert->bCertificate, remainingLength, outStream);
+            DumpPkcs7SignedData(cert->bCertificate, remainingLength, 2, outStream);
         }
         else
         {
@@ -2977,7 +2977,7 @@ BOOL CCertificateTableDumper::GetDigestData(const void* mapping, DWORD size, BOO
     return TRUE;
 }
 
-void CCertificateTableDumper::DumpPkcs7SignedData(const BYTE* data, DWORD length, CFileStream* outStream)
+void CCertificateTableDumper::DumpPkcs7SignedData(const BYTE* data, DWORD length, int indent, CFileStream* outStream)
 {
     CERT_BLOB blob =
     {
@@ -3006,13 +3006,13 @@ void CCertificateTableDumper::DumpPkcs7SignedData(const BYTE* data, DWORD length
         return;
     }
 
-    DumpSignerInfo(hMsg, hCertStore, outStream);
-    DumpContent(hMsg, outStream);
+    DumpSignerInfo(hMsg, hCertStore, indent, outStream);
+    DumpContent(hMsg, indent, outStream);
 
     CertCloseStore(hCertStore, 0);
 }
 
-void CCertificateTableDumper::DumpSignerInfo(HCRYPTMSG hMsg, HCERTSTORE hCertStore, CFileStream* outStream)
+void CCertificateTableDumper::DumpSignerInfo(HCRYPTMSG hMsg, HCERTSTORE hCertStore, int indent, CFileStream* outStream)
 {
     BOOL res;
     DWORD cbSignerInfo;
@@ -3038,14 +3038,14 @@ void CCertificateTableDumper::DumpSignerInfo(HCRYPTMSG hMsg, HCERTSTORE hCertSto
         &cbSignerInfo);
     if (res)
     {
-        DumpSignerCertificate(pSignerInfo, hCertStore, outStream);
-        DumpSignerAttributes(pSignerInfo, outStream);
+        DumpSignerCertificate(pSignerInfo, hCertStore, indent, outStream);
+        DumpSignerAttributes(pSignerInfo, indent, outStream);
     }
 
     free(pSignerInfo);
 }
 
-void CCertificateTableDumper::DumpContent(HCRYPTMSG hMsg, CFileStream* outStream)
+void CCertificateTableDumper::DumpContent(HCRYPTMSG hMsg, int indent, CFileStream* outStream)
 {
     BOOL res;
     DWORD cbContent;
@@ -3071,13 +3071,13 @@ void CCertificateTableDumper::DumpContent(HCRYPTMSG hMsg, CFileStream* outStream
         &cbContent);
     if (res)
     {
-        DumpObject(pContent, cbContent, SPC_INDIRECT_DATA_OBJID, 2, outStream);
+        DumpObject(pContent, cbContent, SPC_INDIRECT_DATA_OBJID, indent, outStream);
     }
 
     free(pContent);
 }
 
-void CCertificateTableDumper::DumpSignerCertificate(PCMSG_SIGNER_INFO pSignerInfo, HCERTSTORE hCertStore, CFileStream* outStream)
+void CCertificateTableDumper::DumpSignerCertificate(PCMSG_SIGNER_INFO pSignerInfo, HCERTSTORE hCertStore, int indent, CFileStream* outStream)
 {
     CERT_INFO certInfo =
     {
@@ -3099,15 +3099,15 @@ void CCertificateTableDumper::DumpSignerCertificate(PCMSG_SIGNER_INFO pSignerInf
         return;
     }
 
-    outStream->fprintf("    Signer certificate:\n");
-    DumpCertificate(pCertContext, outStream);
+    outStream->fprintf(INDENT_FMT "Signer certificate:\n", INDENT_ARGS(indent));
+    DumpCertificate(pCertContext, indent + 1, outStream);
 
     CertFreeCertificateContext(pCertContext);
 }
 
-void CCertificateTableDumper::DumpCertificate(PCCERT_CONTEXT pCertContext, CFileStream* outStream)
+void CCertificateTableDumper::DumpCertificate(PCCERT_CONTEXT pCertContext, int indent, CFileStream* outStream)
 {
-    outStream->fprintf("      Serial number: ");
+    outStream->fprintf(INDENT_FMT "Serial number: ", INDENT_ARGS(indent));
     DWORD len = pCertContext->pCertInfo->SerialNumber.cbData;
     for (DWORD n = 0; n < len; n++)
     {
@@ -3115,11 +3115,11 @@ void CCertificateTableDumper::DumpCertificate(PCCERT_CONTEXT pCertContext, CFile
     }
     outStream->fprintf("\n");
 
-    outStream->fprintf("      Subject: ");
+    outStream->fprintf(INDENT_FMT "Subject: ", INDENT_ARGS(indent));
     DumpCertificateName(pCertContext, 0, outStream);
     outStream->fprintf("\n");
 
-    outStream->fprintf("      Issuer: ");
+    outStream->fprintf(INDENT_FMT "Issuer: ", INDENT_ARGS(indent));
     DumpCertificateName(pCertContext, CERT_NAME_ISSUER_FLAG, outStream);
     outStream->fprintf("\n");
 }
@@ -3156,20 +3156,20 @@ void CCertificateTableDumper::DumpCertificateName(PCCERT_CONTEXT pCertContext, D
     free(name);
 }
 
-void CCertificateTableDumper::DumpSignerAttributes(PCMSG_SIGNER_INFO pSignerInfo, CFileStream* outStream)
+void CCertificateTableDumper::DumpSignerAttributes(PCMSG_SIGNER_INFO pSignerInfo, int indent, CFileStream* outStream)
 {
     if (pSignerInfo->AuthAttrs.cAttr > 0)
     {
-        outStream->fprintf("    Authenticated Attributes:\n");
+        outStream->fprintf(INDENT_FMT "Authenticated Attributes:\n", INDENT_ARGS(indent));
         for (DWORD i = 0; i < pSignerInfo->AuthAttrs.cAttr; i++)
         {
-            DumpAttribute(&pSignerInfo->AuthAttrs.rgAttr[i], outStream);
+            DumpAttribute(&pSignerInfo->AuthAttrs.rgAttr[i], indent + 1, outStream);
         }
     }
 
     if (pSignerInfo->UnauthAttrs.cAttr > 0)
     {
-        outStream->fprintf("    Unauthenticated Attributes:\n");
+        outStream->fprintf(INDENT_FMT "Unauthenticated Attributes:\n", INDENT_ARGS(indent));
         for (DWORD i = 0; i < pSignerInfo->UnauthAttrs.cAttr; i++)
         {
 #if 0
@@ -3177,7 +3177,7 @@ void CCertificateTableDumper::DumpSignerAttributes(PCMSG_SIGNER_INFO pSignerInfo
             fwrite(pSignerInfo->UnauthAttrs.rgAttr[i].rgValue->pbData, pSignerInfo->UnauthAttrs.rgAttr[i].rgValue->cbData, 1, f);
             fclose(f);
 #endif
-            DumpAttribute(&pSignerInfo->UnauthAttrs.rgAttr[i], outStream);
+            DumpAttribute(&pSignerInfo->UnauthAttrs.rgAttr[i], indent + 1, outStream);
         }
     }
 }
@@ -3246,14 +3246,14 @@ void CCertificateTableDumper::DumpObject(const void* data, DWORD len, LPCSTR oid
     DumpObject(data, len, FindDumperByOid(oid), indent, outStream);
 }
 
-void CCertificateTableDumper::DumpAttribute(PCRYPT_ATTRIBUTE pAttribute, CFileStream* outStream)
+void CCertificateTableDumper::DumpAttribute(PCRYPT_ATTRIBUTE pAttribute, int indent, CFileStream* outStream)
 {
-    outStream->fprintf("      ");
+    outStream->fprintf(INDENT_FMT, INDENT_ARGS(indent));
     DumpOidFriendly(pAttribute->pszObjId, outStream);
     outStream->fprintf("\n");
 
     auto dumper = FindDumperByOid(pAttribute->pszObjId);
-    DumpAttribute(pAttribute, dumper, 4, outStream);
+    DumpAttribute(pAttribute, dumper, indent + 1, outStream);
 }
 
 void CCertificateTableDumper::DumpAttribute(PCRYPT_ATTRIBUTE pAttribute, const ATTRIBUTE_DUMP_INFO* dumper, int indent, CFileStream* outStream)

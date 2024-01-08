@@ -582,14 +582,14 @@ protected:
 private:
     BOOL ReadNextCertificateEntry(BinaryReader& reader, CFileStream* outStream);
 
-    void DumpPkcs7SignedData(const BYTE* data, DWORD length, CFileStream* outStream);
-    void DumpSignerInfo(HCRYPTMSG hMsg, HCERTSTORE hCertStore, CFileStream* outStream);
-    void DumpContent(HCRYPTMSG hMsg, CFileStream* outStream);
-    void DumpSignerCertificate(PCMSG_SIGNER_INFO pSignerInfo, HCERTSTORE hCertStore, CFileStream* outStream);
-    void DumpCertificate(PCCERT_CONTEXT pCertContext, CFileStream* outStream);
+    void DumpPkcs7SignedData(const BYTE* data, DWORD length, int indent, CFileStream* outStream);
+    void DumpSignerInfo(HCRYPTMSG hMsg, HCERTSTORE hCertStore, int indent, CFileStream* outStream);
+    void DumpContent(HCRYPTMSG hMsg, int indent, CFileStream* outStream);
+    void DumpSignerCertificate(PCMSG_SIGNER_INFO pSignerInfo, HCERTSTORE hCertStore, int indent, CFileStream* outStream);
+    void DumpCertificate(PCCERT_CONTEXT pCertContext, int indent, CFileStream* outStream);
     void DumpCertificateName(PCCERT_CONTEXT pCertContext, DWORD dwFlags, CFileStream* outStream);
-    void DumpSignerAttributes(PCMSG_SIGNER_INFO pSignerInfo, CFileStream* outStream);
-    void DumpAttribute(PCRYPT_ATTRIBUTE pAttribute, CFileStream* outStream);
+    void DumpSignerAttributes(PCMSG_SIGNER_INFO pSignerInfo, int indent, CFileStream* outStream);
+    void DumpAttribute(PCRYPT_ATTRIBUTE pAttribute, int indent, CFileStream* outStream);
 
     struct ATTRIBUTE_DUMP_INFO
     {
