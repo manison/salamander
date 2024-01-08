@@ -303,6 +303,7 @@ class CDebugDirectoryDumper : public CNTDumperWithExceptionHandler
 private:
     void DumpCodeView(CFileStream* outStream, const void* data, DWORD size);
     void DumpMisc(CFileStream* outStream, const void* data, DWORD size);
+    void DumpExDllCharacteristics(CFileStream* outStream, const void* data, DWORD size);
 
 public:
     CDebugDirectoryDumper(CPEFile& PEFile)

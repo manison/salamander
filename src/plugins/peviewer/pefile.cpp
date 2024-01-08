@@ -969,24 +969,29 @@ const _TCHAR* CSectionTableDumper::GetExceptionMessage()
 }
 
 static const char* const SzDebugFormats[] =
-    {
-        "UNKNOWN/BORLAND",
-        "COFF",
-        "CODEVIEW",
-        "FPO",
-        "MISC",
-        "EXCEPTION",
-        "FIXUP",
-        "OMAP_TO_SRC",
-        "OMAP_FROM_SRC",
-        "BORLAND",
-        "RESERVED10",
-        "CLSID",
-        "VC_FEATURE",
-        "POGO",
-        "ILTCG",
-        "MPX",
-        "REPRO"};
+{
+    "UNKNOWN/BORLAND",
+    "COFF",
+    "CODEVIEW",
+    "FPO",
+    "MISC",
+    "EXCEPTION",
+    "FIXUP",
+    "OMAP_TO_SRC",
+    "OMAP_FROM_SRC",
+    "BORLAND",
+    "RESERVED10",
+    "CLSID",
+    "VC_FEATURE",
+    "POGO",
+    "ILTCG",
+    "MPX",
+    "REPRO",
+    "unknown (17)",
+    "unknown (18)",
+    "unknown (19)",
+    "EX_DLLCHAR",
+};
 
 #define NUMBER_DEBUG_FORMATS _countof(SzDebugFormats)
 
@@ -1075,6 +1080,9 @@ void CDebugDirectoryDumper::DumpCore(CFileStream* outStream)
         case IMAGE_DEBUG_TYPE_MISC:
             DumpMisc(outStream, debugData, debugDir->SizeOfData);
             break;
+        case IMAGE_DEBUG_TYPE_EX_DLLCHARACTERISTICS:
+            DumpExDllCharacteristics(outStream, debugData, debugDir->SizeOfData);
+            break;
         }
 
         debugDir++;
@@ -1138,6 +1146,38 @@ void CDebugDirectoryDumper::DumpMisc(CFileStream* outStream, const void* data, D
                     outStream->fprintf("    (Image name: %.*s)\n", maxCch - 1, pdm->Data);
                 }
             }
+        }
+    }
+}
+
+static const DWORD_FLAG_DESCRIPTIONS DllCharacteristicsEx[] =
+{
+    {IMAGE_DLLCHARACTERISTICS_EX_CET_COMPAT, "CET compatible"},
+    {IMAGE_DLLCHARACTERISTICS_EX_CET_COMPAT_STRICT_MODE, "CET compatible (strict mode)"},
+    {IMAGE_DLLCHARACTERISTICS_EX_CET_SET_CONTEXT_IP_VALIDATION_RELAXED_MODE, "CET set context IP validation relaxed mode"},
+    {IMAGE_DLLCHARACTERISTICS_EX_CET_DYNAMIC_APIS_ALLOW_IN_PROC, "CET dynamic APIs allow in proc"},
+};
+
+#define NUMBER_DLL_CHARACTERISTICS_EX _countof(DllCharacteristicsEx)
+
+
+void CDebugDirectoryDumper::DumpExDllCharacteristics(CFileStream* outStream, const void* data, DWORD size)
+{
+    if (size >= sizeof(DWORD))
+    {
+        DWORD dllCharacteristics = *reinterpret_cast<const DWORD*>(data);
+        for (int i = 0; i < NUMBER_DLL_CHARACTERISTICS_EX; i++)
+        {
+            if (dllCharacteristics & DllCharacteristicsEx[i].flag)
+            {
+                outStream->fprintf("    %s\n", DllCharacteristicsEx[i].name);
+                dllCharacteristics &= ~DllCharacteristicsEx[i].flag;
+            }
+        }
+        if (dllCharacteristics != 0)
+        {
+            // Zustaly nejake flagy, ktere nezname.
+            outStream->fprintf("    0x%08X\n", dllCharacteristics);
         }
     }
 }
