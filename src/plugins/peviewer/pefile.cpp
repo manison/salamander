@@ -2762,6 +2762,9 @@ int CCorMetadataDumper::GetAssemblyNameSortBoost(const CStringList::XCHAR* pszAs
 // CManifestResourceDumper
 //
 
+#define INDENT_FMT          "%*s"
+#define INDENT_ARGS(n)      ((n)*2), ""
+
 const _TCHAR* CCertificateTableDumper::GetExceptionMessage()
 {
     return _T("Certificate table is corrupted.");
@@ -3068,7 +3071,7 @@ void CCertificateTableDumper::DumpContent(HCRYPTMSG hMsg, CFileStream* outStream
         &cbContent);
     if (res)
     {
-        DumpObject(pContent, cbContent, SPC_INDIRECT_DATA_OBJID, "    ", outStream);
+        DumpObject(pContent, cbContent, SPC_INDIRECT_DATA_OBJID, 2, outStream);
     }
 
     free(pContent);
@@ -3202,7 +3205,7 @@ const CCertificateTableDumper::ATTRIBUTE_DUMP_INFO* CCertificateTableDumper::Fin
     return nullptr;
 }
 
-void CCertificateTableDumper::DumpObject(const void *data, DWORD len, const ATTRIBUTE_DUMP_INFO* dumper, const char* indent, CFileStream* outStream)
+void CCertificateTableDumper::DumpObject(const void *data, DWORD len, const ATTRIBUTE_DUMP_INFO* dumper, int indent, CFileStream* outStream)
 {
     BOOL res;
     void* pStruct;
@@ -3238,7 +3241,7 @@ void CCertificateTableDumper::DumpObject(const void *data, DWORD len, const ATTR
     }
 }
 
-void CCertificateTableDumper::DumpObject(const void* data, DWORD len, LPCSTR oid, const char* indent, CFileStream* outStream)
+void CCertificateTableDumper::DumpObject(const void* data, DWORD len, LPCSTR oid, int indent, CFileStream* outStream)
 {
     DumpObject(data, len, FindDumperByOid(oid), indent, outStream);
 }
@@ -3250,25 +3253,25 @@ void CCertificateTableDumper::DumpAttribute(PCRYPT_ATTRIBUTE pAttribute, CFileSt
     outStream->fprintf("\n");
 
     auto dumper = FindDumperByOid(pAttribute->pszObjId);
-    DumpAttribute(pAttribute, dumper, "        ", outStream);
+    DumpAttribute(pAttribute, dumper, 4, outStream);
 }
 
-void CCertificateTableDumper::DumpAttribute(PCRYPT_ATTRIBUTE pAttribute, const ATTRIBUTE_DUMP_INFO* dumper, const char* indent, CFileStream* outStream)
+void CCertificateTableDumper::DumpAttribute(PCRYPT_ATTRIBUTE pAttribute, const ATTRIBUTE_DUMP_INFO* dumper, int indent, CFileStream* outStream)
 {
     DumpObject(pAttribute->rgValue->pbData, pAttribute->rgValue->cbData, dumper, indent, outStream);
 }
 
-void CCertificateTableDumper::DumpSpcSpOpusInfo(const void* pStruct, DWORD cbStruct, const char* indent, CFileStream* outStream)
+void CCertificateTableDumper::DumpSpcSpOpusInfo(const void* pStruct, DWORD cbStruct, int indent, CFileStream* outStream)
 {
     auto opusInfo = reinterpret_cast<const SPC_SP_OPUS_INFO *>(pStruct);
-    outStream->fprintf("%sProgram Name:", indent);
+    outStream->fprintf(INDENT_FMT "Program Name:", INDENT_ARGS(indent));
     if (opusInfo->pwszProgramName != nullptr && *opusInfo->pwszProgramName != L'\0')
     {
         outStream->fprintf(" %ls", opusInfo->pwszProgramName);
     }
-    outStream->fprintf("\n%sMore Info:", indent);
+    outStream->fprintf("\n" INDENT_FMT "More Info:", INDENT_ARGS(indent));
     DumpSpcLink(opusInfo->pMoreInfo, outStream);
-    outStream->fprintf("\n%sPublisher Info:", indent);
+    outStream->fprintf("\n" INDENT_FMT "Publisher Info:", INDENT_ARGS(indent));
     DumpSpcLink(opusInfo->pPublisherInfo, outStream);
     outStream->fprintf("\n");
 }
@@ -3295,17 +3298,18 @@ void CCertificateTableDumper::DumpSpcLink(const SPC_LINK* link, CFileStream* out
     }
 }
 
-void CCertificateTableDumper::DumpSpcIndirectData(const void* pStruct, DWORD cbStruct, const char* indent, CFileStream* outStream)
+void CCertificateTableDumper::DumpSpcIndirectData(const void* pStruct, DWORD cbStruct, int indent, CFileStream* outStream)
 {
     auto data = reinterpret_cast<const SPC_INDIRECT_DATA_CONTENT*>(pStruct);
 
-    outStream->fprintf("%sSPC Indirect Data:\n", indent);
+    outStream->fprintf(INDENT_FMT "SPC Indirect Data:\n", INDENT_ARGS(indent));
 
     DumpObject(data->Data.Value.pbData, data->Data.Value.cbData, data->Data.pszObjId, indent, outStream);
 
-    outStream->fprintf("%s  Digest Algorithm: ", indent);
+    ++indent;
+    outStream->fprintf(INDENT_FMT "Digest Algorithm: ", INDENT_ARGS(indent));
     DumpOidFriendly(data->DigestAlgorithm.pszObjId, outStream);
-    outStream->fprintf("\n%s  Digest: ", indent);
+    outStream->fprintf("\n" INDENT_FMT "Digest: ", INDENT_ARGS(indent));
     for (DWORD n = 0; n < data->Digest.cbData; n++)
     {
         outStream->fprintf("%02x", data->Digest.pbData[n]);
@@ -3313,12 +3317,12 @@ void CCertificateTableDumper::DumpSpcIndirectData(const void* pStruct, DWORD cbS
     outStream->fprintf("\n");
 }
 
-void CCertificateTableDumper::DumpSpcPEImageData(const void* pStruct, DWORD cbStruct, const char* indent, CFileStream* outStream)
+void CCertificateTableDumper::DumpSpcPEImageData(const void* pStruct, DWORD cbStruct, int indent, CFileStream* outStream)
 {
     auto data = reinterpret_cast<const SPC_PE_IMAGE_DATA*>(pStruct);
 }
 
-void CCertificateTableDumper::DumpRFC3161CounterSignature(const void* pStruct, DWORD cbStruct, const char* indent, CFileStream* outStream)
+void CCertificateTableDumper::DumpRFC3161CounterSignature(const void* pStruct, DWORD cbStruct, int indent, CFileStream* outStream)
 {
     auto content = reinterpret_cast<const CRYPT_CONTENT_INFO*>(pStruct);
 

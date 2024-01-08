@@ -594,15 +594,15 @@ private:
     struct ATTRIBUTE_DUMP_INFO
     {
         LPCSTR oid;
-        void(CCertificateTableDumper::*fn)(const void*, DWORD, const char*, CFileStream*);
+        void(CCertificateTableDumper::*fn)(const void*, DWORD, int, CFileStream*);
         LPCSTR decodeOid;
         DWORD flags;
     };
 
     static const ATTRIBUTE_DUMP_INFO* FindDumperByOid(LPCSTR oid);
-    void DumpObject(const void* data, DWORD len, const ATTRIBUTE_DUMP_INFO* dumper, const char* indent, CFileStream* outStream);
-    void DumpObject(const void* data, DWORD len, LPCSTR oid, const char* indent, CFileStream* outStream);
-    void DumpAttribute(PCRYPT_ATTRIBUTE pAttribute, const ATTRIBUTE_DUMP_INFO* dumper, const char* indent, CFileStream* outStream);
+    void DumpObject(const void* data, DWORD len, const ATTRIBUTE_DUMP_INFO* dumper, int indent, CFileStream* outStream);
+    void DumpObject(const void* data, DWORD len, LPCSTR oid, int indent, CFileStream* outStream);
+    void DumpAttribute(PCRYPT_ATTRIBUTE pAttribute, const ATTRIBUTE_DUMP_INFO* dumper, int indent, CFileStream* outStream);
     static void DumpOidFriendly(const char* oid, CFileStream* outStream);
 
     struct OID_NAME
@@ -615,12 +615,13 @@ private:
 
     static constexpr DWORD ADI_NONE = 0;
     static constexpr DWORD ADI_DONT_DECODE = 1;
+    static constexpr DWORD ADI_ENCODING_PKCS7 = PKCS_7_ASN_ENCODING;
 
     static const ATTRIBUTE_DUMP_INFO AttributeDumpInfos[];
-    void DumpSpcSpOpusInfo(const void* pStruct, DWORD cbStruct, const char* indent, CFileStream* outStream);
-    void DumpSpcIndirectData(const void* pStruct, DWORD cbStruct, const char* indent, CFileStream* outStream);
-    void DumpSpcPEImageData(const void* pStruct, DWORD cbStruct, const char* indent, CFileStream* outStream);
-    void DumpRFC3161CounterSignature(const void* pStruct, DWORD cbStruct, const char* indent, CFileStream* outStream);
+    void DumpSpcSpOpusInfo(const void* pStruct, DWORD cbStruct, int indent, CFileStream* outStream);
+    void DumpSpcIndirectData(const void* pStruct, DWORD cbStruct, int indent, CFileStream* outStream);
+    void DumpSpcPEImageData(const void* pStruct, DWORD cbStruct, int indent, CFileStream* outStream);
+    void DumpRFC3161CounterSignature(const void* pStruct, DWORD cbStruct, int indent, CFileStream* outStream);
     void DumpSpcLink(const SPC_LINK* link, CFileStream* outStream);
 
     BOOL UpdateDigest(const void* data, DWORD len);
