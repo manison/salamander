@@ -3179,7 +3179,7 @@ const CCertificateTableDumper::ATTRIBUTE_DUMP_INFO CCertificateTableDumper::Attr
     {SPC_SP_OPUS_INFO_OBJID, &CCertificateTableDumper::DumpSpcSpOpusInfo},
     {SPC_INDIRECT_DATA_OBJID, &CCertificateTableDumper::DumpSpcIndirectData},
     {SPC_PE_IMAGE_DATA_OBJID, &CCertificateTableDumper::DumpSpcPEImageData},
-    {szOID_RFC3161_counterSign, &CCertificateTableDumper::DumpRFC3161CounterSignature, TIMESTAMP_INFO},
+    {szOID_RFC3161_counterSign, &CCertificateTableDumper::DumpRFC3161CounterSignature, PKCS_CONTENT_INFO, CCertificateTableDumper::ADI_DONT_DECODE},
 };
 
 const CCertificateTableDumper::ATTRIBUTE_DUMP_INFO* CCertificateTableDumper::FindDumperByOid(LPCSTR oid)
@@ -3210,10 +3210,11 @@ void CCertificateTableDumper::DumpObject(const void *data, DWORD len, const ATTR
 
     if (!(dumper->flags & CCertificateTableDumper::ADI_DONT_DECODE))
     {
+        DWORD encoding = X509_ASN_ENCODING | PKCS_7_ASN_ENCODING;
         LPCSTR oid = dumper->decodeOid ? dumper->decodeOid : dumper->oid;
         res = CryptDecodeObjectEx(
-            X509_ASN_ENCODING | PKCS_7_ASN_ENCODING,
-            dumper->oid,
+            encoding,
+            oid,
             reinterpret_cast<const BYTE *>(data),
             len,
             CRYPT_DECODE_ALLOC_FLAG | CRYPT_DECODE_NOCOPY_FLAG,
@@ -3225,6 +3226,10 @@ void CCertificateTableDumper::DumpObject(const void *data, DWORD len, const ATTR
             (this->*(dumper->fn))(pStruct, cbStruct, indent, outStream);
             LocalFree(pStruct);
         }
+    }
+    else
+    {
+        (this->*(dumper->fn))(data, len, indent, outStream);
     }
 }
 
@@ -3310,7 +3315,34 @@ void CCertificateTableDumper::DumpSpcPEImageData(const void* pStruct, DWORD cbSt
 
 void CCertificateTableDumper::DumpRFC3161CounterSignature(const void* pStruct, DWORD cbStruct, const char* indent, CFileStream* outStream)
 {
+    auto content = reinterpret_cast<const CRYPT_CONTENT_INFO*>(pStruct);
 
+    DWORD dwMsgAndCertEncodingType, dwContentType, pdwFormatType;
+    HCERTSTORE hCertStore;
+    HCRYPTMSG hMsg;
+
+    CERT_BLOB blob =
+    {
+        .cbData = cbStruct,
+        .pbData = (BYTE*)pStruct
+    };
+
+    BOOL res = CryptQueryObject(
+        CERT_QUERY_OBJECT_BLOB,
+        &blob,
+        CERT_QUERY_CONTENT_FLAG_PKCS7_SIGNED,
+        CERT_QUERY_FORMAT_FLAG_BINARY,
+        0, // dwFlags
+        &dwMsgAndCertEncodingType,
+        &dwContentType,
+        &pdwFormatType,
+        &hCertStore,
+        &hMsg,
+        NULL);
+    if (!res)
+    {
+        return;
+    }
 }
 
 const CCertificateTableDumper::OID_NAME CCertificateTableDumper::HardcodedOidNames[] =
