@@ -590,11 +590,15 @@ private:
     BOOL ReadNextCertificateEntry(BinaryReader& reader, CFileStream* outStream);
 
     void DumpPkcs7SignedData(const BYTE* data, DWORD length, LPCSTR contentOid, int indent, CFileStream* outStream);
-    void DumpSignerInfo(HCRYPTMSG hMsg, HCERTSTORE hCertStore, int indent, CFileStream* outStream);
+    void DumpSignerInfo(HCRYPTMSG hMsg, DWORD dwSignerIndex, HCERTSTORE hCertStore, int indent, CFileStream* outStream);
+    void DumpSignerInfo(PCMSG_SIGNER_INFO pSignerInfo, HCERTSTORE hCertStore, int indent, CFileStream* outStream);
     void DumpContent(HCRYPTMSG hMsg, LPCSTR contentOid, int indent, CFileStream* outStream);
     void DumpSignerCertificate(PCMSG_SIGNER_INFO pSignerInfo, HCERTSTORE hCertStore, int indent, CFileStream* outStream);
     void DumpCertificate(PCCERT_CONTEXT pCertContext, int indent, CFileStream* outStream);
+    void DumpCertificate(PCMSG_SIGNER_INFO pSignerInfo, int indent, CFileStream* outStream);
+    void DumpCertificateSerialNumber(CRYPT_INTEGER_BLOB serialNumber, int indent, CFileStream* outStream);
     void DumpCertificateName(PCCERT_CONTEXT pCertContext, DWORD dwFlags, CFileStream* outStream);
+    void DumpCertificateName(CERT_NAME_BLOB name, CFileStream* outStream);
     void DumpSignerAttributes(PCMSG_SIGNER_INFO pSignerInfo, int indent, CFileStream* outStream);
     void DumpAttribute(PCRYPT_ATTRIBUTE pAttribute, int indent, CFileStream* outStream);
 
@@ -630,6 +634,10 @@ private:
     void DumpSpcPEImageData(const void* pStruct, DWORD cbStruct, int indent, CFileStream* outStream);
     void DumpRFC3161CounterSignature(const void* pStruct, DWORD cbStruct, int indent, CFileStream* outStream);
     void DumpTimestampInfo(const void* pStruct, DWORD cbStruct, int indent, CFileStream* outStream);
+    void DumpSigningTime(const FILETIME* time, int indent, CFileStream* outStream);
+    void DumpPkcs9CounterSignature(const void* pStruct, DWORD cbStruct, int indent, CFileStream* outStream);
+    void DumpPkcs9RFC3369SigningTime(const void* pStruct, DWORD cbStruct, int indent, CFileStream* outStream);
+    void DumpNestedSignature(const void* pStruct, DWORD cbStruct, int indent, CFileStream* outStream);
 
     void DumpSpcLink(const SPC_LINK* link, CFileStream* outStream);
 
@@ -642,6 +650,8 @@ private:
     }
 
     static BOOL GetDigestData(const void* mapping, DWORD size, BOOL (WINAPI * updateDigest)(void*, const void*, DWORD), void* context);
+
+    static constexpr DWORD CERT_NAME_STR_TYPE = CERT_X500_NAME_STR | CERT_NAME_STR_REVERSE_FLAG;
 
     template <typename TStruct>
     static const TStruct* CastStruct(const void* p, DWORD len)
