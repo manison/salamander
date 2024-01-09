@@ -3500,6 +3500,7 @@ const CCertificateTableDumper::OID_NAME CCertificateTableDumper::HardcodedOidNam
     {szOID_NESTED_SIGNATURE, L"Authenticode nested signature"},
     {szOID_PKCS_9_SEQUENCE_NUMBER, L"PKCS #9 message digest"},
     {"1.2.840.113549.1.9.16.2.12", L"PKCS #9 signing certificate"},
+    {"1.2.840.113549.1.9.16.2.47", L"PKCS #9 signing certificate v2"},
 };
 
 void CCertificateTableDumper::DumpOidFriendly(const char* oid, CFileStream* outStream)
