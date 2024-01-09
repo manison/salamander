@@ -1205,9 +1205,37 @@ static void FreePEDumperChain(CPEDumper** chain, DWORD actualLength)
     }
 }
 
+static void DumpFileInfoCore(CPEFile &PEFile, CPEDumper** peDumperChain, DWORD peDumperChainLength, CFileStream* stream)
+{
+    __try
+    {
+        for (DWORD i = 0; i < peDumperChainLength; i++)
+        {
+            if (stream->GetDirty())
+            {
+                stream->fprintf("\n");
+                stream->SetDirty(FALSE);
+            }
+
+            peDumperChain[i]->Dump(stream);
+
+            if (peDumperChain[i]->WasException())
+            {
+                stream->SetDirty(FALSE);
+            }
+        }
+        if (peDumperChainLength == 0 || stream->IsEmpty())
+            stream->fprintf("%s", SalGeneral->LoadStr(HLanguage, IDS_HIDDEN_SECTIONS));
+    }
+    __except (HandleFileException(GetExceptionInformation(), PEFile.GetMappingBaseAddress(), PEFile.GetMappingSize()))
+    {
+        // chyba v souboru
+        stream->fprintf("\n---- EXCEPTION: Error reading file.\n\n");
+    }
+}
+
 BOOL DumpFileInfo(LPVOID lpFile, DWORD fileSize, FILE* outStream)
 {
-    int exceptionCount = 0;
     CPEFile PEFile(lpFile, fileSize);
     CPEDumper* peDumperChain[AVAILABLE_PE_DUMPERS];
     DWORD peDumperChainLength;
@@ -1217,38 +1245,9 @@ BOOL DumpFileInfo(LPVOID lpFile, DWORD fileSize, FILE* outStream)
     stream.SetDirty(FALSE);
 
     BuildPEDumperChain(PEFile, peDumperChain, _countof(peDumperChain), &peDumperChainLength);
-
-    __try
-    {
-        for (DWORD i = 0; i < peDumperChainLength; i++)
-        {
-            if (stream.GetDirty())
-            {
-                stream.fprintf("\n");
-                stream.SetDirty(FALSE);
-            }
-
-            peDumperChain[i]->Dump(&stream);
-
-            if (peDumperChain[i]->WasException())
-            {
-                ++exceptionCount;
-                stream.SetDirty(FALSE);
-            }
-        }
-        if (peDumperChainLength == 0 || stream.IsEmpty())
-            stream.fprintf("%s", SalGeneral->LoadStr(HLanguage, IDS_HIDDEN_SECTIONS));
-    }
-    __except (HandleFileException(GetExceptionInformation(), lpFile, fileSize))
-    {
-        // chyba v souboru
-        stream.fprintf("\n---- EXCEPTION: Error reading file.\n\n");
-        exceptionCount++;
-    }
-
+    DumpFileInfoCore(PEFile, peDumperChain, peDumperChainLength, &stream);
     FreePEDumperChain(peDumperChain, peDumperChainLength);
 
-    //  return exceptionCount == 0; // viewer se zda odladeny, uz si nenechame posilat bug reporty
     return TRUE;
 }
 

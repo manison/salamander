@@ -92,6 +92,7 @@ private:
     BOOL OutputEnabled;
     BOOL Dirty;
     BOOL Empty;
+    _locale_t Locale;
 
 public:
     CFileStream(FILE* stream)
@@ -100,6 +101,11 @@ public:
         OutputEnabled = TRUE;
         Dirty = FALSE;
         Empty = TRUE;
+        Locale = _create_locale(LC_ALL, ".ACP"); // Ensure %ls works with user locale.
+    }
+    ~CFileStream()
+    {
+        _free_locale(Locale);
     }
     void fprintf(const char* format, ...)
     {
@@ -107,7 +113,7 @@ public:
         {
             va_list args;
             va_start(args, format);
-            vfprintf(Stream, format, args);
+            _vfprintf_l(Stream, format, Locale, args);
             va_end(args);
             Dirty = TRUE;
             Empty = FALSE;
